@@ -1964,32 +1964,32 @@ const CLASSES = {
   sword: {
     key: 'sword', name: '검사', hanja: '劍士', color: '#4fe3c1',
     weapon: '장검 · 청학', desc: '가까이 붙어 크게 벤다. 단단하고, 밀리지 않는다.',
-    hp: 1350, atk: 1240, spd: 134, crit: 0.10, critDmg: 1.9,
-    atkCd: 1.10, range: 250, shot: 'crescent', start: 'cheongpung', ult: 'cheonghak',
+    hp: 1350, atk: 1240, spd: 67, crit: 0.10, critDmg: 1.9,
+    atkCd: 2.20, range: 250, shot: 'crescent', start: 'cheongpung', ult: 'cheonghak',
     stats: { hp: .95, atk: .82, spd: .78, crit: .55 },
     tier: '근접 · 균형'
   },
   mage: {
     key: 'mage', name: '법사', hanja: '法士', color: '#ff7a4a',
     weapon: '법장 · 화염', desc: '멀리서 큰 술법을 터뜨린다. 유리 대포.',
-    hp: 720, atk: 1560, spd: 124, crit: 0.06, critDmg: 2.1,
-    atkCd: 1.20, range: 460, shot: 'orb', start: 'hwaryeom', ult: 'taegeuk',
+    hp: 720, atk: 1560, spd: 62, crit: 0.06, critDmg: 2.1,
+    atkCd: 2.40, range: 460, shot: 'orb', start: 'hwaryeom', ult: 'taegeuk',
     stats: { hp: .42, atk: 1, spd: .6, crit: .3 },
     tier: '원거리 · 폭딜'
   },
   archer: {
     key: 'archer', name: '궁사', hanja: '弓士', color: '#7fb8ff',
     weapon: '각궁 · 청강', desc: '빠르고 멀리 쏜다. 치명타에 살아남는다.',
-    hp: 880, atk: 1180, spd: 146, crit: 0.22, critDmg: 2.0,
-    atkCd: 1.00, range: 500, shot: 'arrow', start: 'soksa', ult: 'singung',
+    hp: 880, atk: 1180, spd: 73, crit: 0.22, critDmg: 2.0,
+    atkCd: 2.00, range: 500, shot: 'arrow', start: 'soksa', ult: 'singung',
     stats: { hp: .55, atk: .78, spd: .95, crit: 1 },
     tier: '원거리 · 속사'
   },
   summon: {
     key: 'summon', name: '소환사', hanja: '召喚士', color: '#b98cff',
     weapon: '부채 · 혼령', desc: '혼령을 부려 대신 싸우게 한다. 꾸준히 버틴다.',
-    hp: 1050, atk: 1060, spd: 128, crit: 0.08, critDmg: 1.85,
-    atkCd: 1.15, range: 380, shot: 'talisman', start: 'honryeong', ult: 'sasin',
+    hp: 1050, atk: 1060, spd: 64, crit: 0.08, critDmg: 1.85,
+    atkCd: 2.30, range: 380, shot: 'talisman', start: 'honryeong', ult: 'sasin',
     stats: { hp: .68, atk: .7, spd: .66, crit: .4 },
     tier: '중거리 · 소환'
   }
@@ -5447,11 +5447,11 @@ const Game = (() => {
       if (S.clickMove) { if (cx === 0 || cy === 0) S.clickMove.stuck = (S.clickMove.stuck || 0) + dt; else S.clickMove.stuck = 0; }
       if (FO && FO.auto && !S.joy.active && (cx === 0 || cy === 0)) { FO.autoBlock = (FO.autoBlock || 0) + dt; if (FO.autoBlock > .5) { FO.autoT = 0; FO.autoEnemy = null; FO.autoBlock = 0; } } else if (FO) FO.autoBlock = 0;
       p.facing = dx > .1 ? 1 : dx < -.1 ? -1 : p.facing;
-      p.anim += dt * 9.6 * mag; p.run = Math.min(1, mag);
-      /* v0.5.2 — 걷기 프레임이 바뀌는 발딛기 순간마다 먼지 한 줌 */
+      p.anim += dt * 4.8 * mag; p.run = Math.min(1, mag);
+      /* v0.5.2 — 걷기 프레임이 바뀌는 발딛기 순간마다 먼지 한 줌 (v0.5.3 — 이동 속도 50%에 맞춰 보행 리듬도 절반) */
       { const sIdx = Math.floor(p.anim / 2.1); if (p._stepIdx !== sIdx) { p._stepIdx = sIdx; if (mag > .3) burst(p.x - p.facing * 8 + rnd(-3, 3), p.y + 15, 2, '#d8d2c4', { sp1: 34, r: 2.5, g: -16, l0: .24, l1: .6, add: false }); } }
       /* 발밑 먼지 · 탈것 질풍 링 */
-      if (mag > .35 && S.t - (S.dustT || 0) > .1) {
+      if (mag > .35 && S.t - (S.dustT || 0) > .2) {
         S.dustT = S.t;
         burst(p.x - p.facing * 9 + rnd(-4, 4), p.y + 15, 1, '#cfdad4', { sp1: 26, r: 2.4, g: -18, l0: .28, l1: .6, add: false });
       }
@@ -5460,7 +5460,7 @@ const Game = (() => {
       }
     } else { p.anim += dt * 2.2; p.run = 0; }
     /* 잔상 */
-    if (mag > .5 && S.t - (p.trail[0] ? p.trail[0].t : -1) > .045) {
+    if (mag > .5 && S.t - (p.trail[0] ? p.trail[0].t : -1) > .09) {
       p.trail.unshift({ x: p.x, y: p.y, t: S.t, a: p.anim, e: -(p.elev || 0) * .9 });
       if (p.trail.length > 8) p.trail.pop();
     }
@@ -6657,11 +6657,11 @@ const Game = (() => {
       const sp = st.spd * Math.min(1, mag);
       p.x += dx * sp * dt; p.y += dy * sp * dt;
       p.facing = dx > .1 ? 1 : dx < -.1 ? -1 : p.facing;
-      p.anim += dt * 9 * mag; p.run = Math.min(1, mag);
+      p.anim += dt * 4.5 * mag; p.run = Math.min(1, mag);
     } else { p.anim += dt * 2.2; p.run = 0; }
     p.x = clamp(p.x, 26, VW - 26); p.y = clamp(p.y, 318, VH - 44);
     /* 잔상 */
-    if (mag > .5 && S.t - (p.trail[0] ? p.trail[0].t : -1) > .045) {
+    if (mag > .5 && S.t - (p.trail[0] ? p.trail[0].t : -1) > .09) {
       p.trail.unshift({ x: p.x, y: p.y, t: S.t, a: p.anim });
       if (p.trail.length > 8) p.trail.pop();
     }
@@ -6703,7 +6703,7 @@ const Game = (() => {
         const ang = S.aimA;
         shootPlayer(p.x, p.y, ang, 990, st.atk * .72, 2, '#eaf6ff', { kind: 'arrow', r: 5, maxDist: 365 });
         S.fx.push({ k: 'ring', x: p.x + Math.cos(ang) * 30, y: p.y - 26 + Math.sin(ang) * 30, r0: 4, r1: 26, c: '#bfe6ff', life: .2, t: 0, w: 2, yoff: yo });
-        p.recoilT = .30; p.castT = .18; p.castDur = .18;
+        p.recoilT = .48; p.recoilDur = .48; p.castT = .30; p.castDur = .30;
         Sound.play('shoot');
       }
       return;
@@ -6719,28 +6719,28 @@ const Game = (() => {
       p.comboN = (p.comboN || 0) + 1;
       const dir = p.comboN % 2 ? 1 : -1;
       const rng = 100;
-      p.swingT = .36; p.swingDur = .36; p.swingA = ang; p.swingDir = dir; p.swingRange = rng; p.atkHoldT = .52;
+      p.swingT = .56; p.swingDur = .56; p.swingA = ang; p.swingDir = dir; p.swingRange = rng; p.atkHoldT = .86;
       p.facing = Math.cos(ang) >= 0 ? 1 : -1;
       slashArc(p.x, p.y, ang, rng, st.atk * .95, c.color, 1, dir);
       Sound.play('slash'); buzz(4);
     } else if (p.cls === 'mage') {
       shootPlayer(p.x, p.y, ang, 620, st.atk * 1.0, 6, '#fff2c0', { kind: 'orb', r: 5.5, trail: true, maxDist: 310 });
-      p.castT = .30; p.castDur = .30; p.castA = ang; p.recoilT = .20; p.atkHoldT = .30;
+      p.castT = .52; p.castDur = .52; p.castA = ang; p.recoilT = .34; p.recoilDur = .34; p.atkHoldT = .52;
       p.facing = Math.cos(ang) >= 0 ? 1 : -1;
       Sound.play('fire');
     } else if (p.cls === 'archer') {
       /* 궁사 — 활을 들어 시위를 당기는 선딜 후 발사 */
-      p.windupDur = .42; p.windupT = .42; p.facing = Math.cos(ang) >= 0 ? 1 : -1;
+      p.windupDur = .78; p.windupT = .78; p.facing = Math.cos(ang) >= 0 ? 1 : -1;
     } else {
       shootPlayer(p.x, p.y, ang, 620, st.atk * .68, 3, '#d8fff0', { kind: 'talisman', r: 7, trail: true, maxDist: 330 });
-      p.castT = .28; p.castDur = .28; p.castA = ang; p.recoilT = .20; p.atkHoldT = .28;
+      p.castT = .50; p.castDur = .50; p.castA = ang; p.recoilT = .34; p.recoilDur = .34; p.atkHoldT = .50;
       p.facing = Math.cos(ang) >= 0 ? 1 : -1;
       if (Math.random() < .35) Sound.play('shoot');
     }
   }
   function slashArc(x, y, ang, range, dmg, color, hits, dir) {
     const yo = S.field ? -fieldElev(x, y) * .9 : 0;
-    S.fx.push({ k: 'arc', x, y, ang, r: range, life: .3, t: 0, c: color, dir: dir || 1, heavy: true, yoff: yo });
+    S.fx.push({ k: 'arc', x, y, ang, r: range, life: .46, t: 0, c: color, dir: dir || 1, heavy: true, yoff: yo });
     const half = 1.02;
     let hitAny = 0;
     for (const e of S.enemies) {
@@ -8293,7 +8293,7 @@ const Game = (() => {
     /* 잔상 */
     for (let i = p.trail.length - 1; i >= 0; i--) {
       const tr = p.trail[i];
-      const a = (1 - (S.t - tr.t) / .22) * .24;
+      const a = (1 - (S.t - tr.t) / .16) * .24;
       if (a <= 0) continue;
       ctx.globalAlpha = a;
       ctx.drawImage(hspr, tr.x - 34, tr.y - (isImg ? 54 : 46) + (tr.e || 0), isImg ? 68 : 62, isImg ? 68 : 62);
@@ -8353,14 +8353,14 @@ const Game = (() => {
       atkStretch = 1 + Math.sin(kk * Math.PI) * .07;
       lean += swingRot;
     } else if (p.cls === 'sword' && swordHold) {
-      const hk = Math.min(1, (p.atkHoldT || 0) / .16);
+      const hk = Math.min(1, (p.atkHoldT || 0) / .22);
       lunge = 5 * hk; atkStretch = 1 + .02 * hk;
       lean += .03 * hk * (p.swingDir || 1);
     } else if (p.cls === 'archer' && p.windupT > 0) {
       const dk = 1 - p.windupT / p.windupDur;
       lunge = -3 * dk; lean -= .035 * dk;
     } else if (p.cls === 'archer' && (p.recoilT || 0) > 0) {
-      const rk = (p.recoilT || 0) / .30;
+      const rk = (p.recoilT || 0) / (p.recoilDur || .30);
       lunge = -8 * rk; lean -= .085 * rk; atkStretch = 1 + .04 * rk;
     } else if ((p.cls === 'mage' || p.cls === 'summon') && p.castT > 0) {
       /* 법사·소환사 — 시전 순간 몸을 실어 올리며 광기를 뿜는 오버레이 */
@@ -8405,7 +8405,7 @@ const Game = (() => {
         /* 활을 들어 시위를 당기고 → 발사 순간 시위 반동 */
         const drawing = p.windupT > 0;
         const dk = drawing ? 1 - p.windupT / p.windupDur : 0;
-        const rc = drawing ? 0 : (p.recoilT || 0) / .30;
+        const rc = drawing ? 0 : (p.recoilT || 0) / (p.recoilDur || .30);
         if (poseImg) {
           /* 포즈 스프라이트 — 조준선·화살끝 집광·발사 섬광만 오버레이 */
           ctx.save(); ctx.translate(0, -30); ctx.rotate(la);
@@ -10958,7 +10958,7 @@ const Bag = (() => {
    TESTER — 최대 6대 테스터 초대 코드 게이트 · 버전 · 자동 업데이트
    ============================================================ */
 const Tester = (() => {
-  const VERSION = '0.5.2-alpha';
+  const VERSION = '0.5.3-alpha';
   const TKEY = 'shinbigub_tester_v1';
   const CODES = ['SB-T1', 'SB-T2', 'SB-T3', 'SB-T4', 'SB-T5', 'SB-T6'];
   const ERR_MSG = '유효하지 않은 테스터 코드입니다. (SB-T1 ~ SB-T6)';
