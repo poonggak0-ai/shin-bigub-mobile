@@ -4969,7 +4969,7 @@ const Game = (() => {
     { id: 'arena_nw', x0: 1300, y0: 84, x1: 1348, y1: 106, safe: { x: 1318, y: 132 } },
     { id: 'arena_ne', x0: 1452, y0: 84, x1: 1504, y1: 106, safe: { x: 1478, y: 132 } }
   ];
-  const EXIT = { x: 1400, y: 150, r: 56, name: '다음 맵 · 노호령', sub: '결전장 입장' };
+  const EXIT = { x: 1400, y: 178, r: 56, name: '다음 맵 · 노호령', sub: '결전장 입장' };
   const NORTH_ELEV = 54;
   const ROAD_NODES = {
     town: [1005, 1015], n_gate: [1014, 860], n1: [1018, 690], n2: [1022, 618], n3: [1060, 527], n4: [1155, 386], n5: [1255, 280], n6: [1330, 246], exit: [1400, 152],
@@ -9862,8 +9862,8 @@ const UI = (() => {
       g.fillStyle = '#1a1208'; g.font = '900 13px "Pretendard","Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', X(E.x), Y(E.y) + 1);
       g.font = '900 15px "Pretendard","Malgun Gothic",sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('다음 맵 · 노호령 결전장', X(E.x), Y(E.y) - 22); g.fillStyle = '#ffe066'; g.fillText('다음 맵 · 노호령 결전장', X(E.x), Y(E.y) - 22); }
     /* 보스 위치 */
-    { g.fillStyle = 'rgba(255,60,40,.9)'; g.beginPath(); g.arc(X(1400), Y(206), 12, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#ffd0a0'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = '#fff'; g.font = '900 13px "Pretendard","Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('獰', X(1400), Y(206) + 1);
-      g.font = '800 13px "Pretendard","Malgun Gothic",sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('복면 두목', X(1400), Y(206) + 24); g.fillStyle = '#ffb0a0'; g.fillText('복면 두목', X(1400), Y(206) + 24); }
+    { g.fillStyle = 'rgba(255,60,40,.9)'; g.beginPath(); g.arc(X(1400), Y(256), 12, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#ffd0a0'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = '#fff'; g.font = '900 13px "Pretendard","Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('獰', X(1400), Y(256) + 1);
+      g.font = '800 13px "Pretendard","Malgun Gothic",sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText('복면 두목', X(1400), Y(256) + 24); g.fillStyle = '#ffb0a0'; g.fillText('복면 두목', X(1400), Y(256) + 24); }
     /* 몬스터 캠프 */
     for (const c of (Wd.FIELD.camps || [])) { g.fillStyle = 'rgba(255,100,80,.85)'; g.beginPath(); g.arc(X(c.x), Y(c.y), 6, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.5; g.stroke(); }
     /* NPC 5인 */
