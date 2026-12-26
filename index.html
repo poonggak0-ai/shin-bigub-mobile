@@ -4969,7 +4969,7 @@ const Game = (() => {
     { id: 'arena_nw', x0: 1300, y0: 84, x1: 1348, y1: 106, safe: { x: 1318, y: 132 } },
     { id: 'arena_ne', x0: 1452, y0: 84, x1: 1504, y1: 106, safe: { x: 1478, y: 132 } }
   ];
-  const EXIT = { x: 1400, y: 150, r: 46, name: '다음 맵 · 노호령', sub: '결전장 입장' };
+  const EXIT = { x: 1400, y: 150, r: 56, name: '다음 맵 · 노호령', sub: '결전장 입장' };
   const NORTH_ELEV = 54;
   const ROAD_NODES = {
     town: [1005, 1015], n_gate: [1014, 860], n1: [1018, 690], n2: [1022, 618], n3: [1060, 527], n4: [1155, 386], n5: [1255, 280], n6: [1330, 246], exit: [1400, 152],
@@ -5618,9 +5618,9 @@ const Game = (() => {
       const de = Math.hypot(p.x - EXIT.x, p.y - EXIT.y);
       if (de < EXIT.r) {
         FO.exitGauge = (FO.exitGauge || 0) + dt;
-        if (FO.exitGauge >= .5) { FO.exitGauge = 0; fieldStartBoss(); }
+        if (FO.exitGauge >= .3) { FO.exitGauge = 0; fieldStartBoss(); }
       } else FO.exitGauge = Math.max(0, (FO.exitGauge || 0) - dt * 2.5);
-      if (de < EXIT.r * 2 && (!near || de < near.dist)) near = { type: 'exit', ref: EXIT, dist: de, gauge: Math.min(1, (FO.exitGauge || 0) / .5) };
+      if (de < EXIT.r * 2 && (!near || de < near.dist)) near = { type: 'exit', ref: EXIT, dist: de, gauge: Math.min(1, (FO.exitGauge || 0) / .3) };
     } else FO.exitGauge = 0;
     FO.near = near;
     /* v0.5.1 — 구역 페이지 전환 페이드 + 출구 존 */
@@ -6205,7 +6205,7 @@ const Game = (() => {
     ctx.beginPath(); ctx.moveTo(x, ay + 12); ctx.lineTo(x - 11, ay - 2); ctx.lineTo(x - 4, ay - 2); ctx.lineTo(x - 4, ay - 10); ctx.lineTo(x + 4, ay - 10); ctx.lineTo(x + 4, ay - 2); ctx.lineTo(x + 11, ay - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
     if (FO && FO.exitGauge > 0) {
       ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(x, y, 62, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, FO.exitGauge / .5)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 62, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, FO.exitGauge / .3)); ctx.stroke();
     }
     ctx.restore();
   }
