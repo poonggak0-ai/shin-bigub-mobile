@@ -1460,7 +1460,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 #hud.mmo{padding:calc(var(--u)*8 + env(safe-area-inset-top,0px)) calc(var(--u)*9) calc(var(--u)*8 + env(safe-area-inset-bottom,0px));}
 #hud.mmo::before{height:calc(var(--u)*120);}
 #hud.mmo .hudTop,#hud.mmo .hudBottom,#hud.mmo .combo{display:none;}
-#hud.mmo .bossbar{margin-top:calc(var(--u)*4);}
+#hud.mmo .bossbar{margin-top:calc(var(--u)*56);}
 .mmoHud{position:absolute;inset:0;pointer-events:none;z-index:16;font-family:var(--ui);}
 .mmoHud.hidden{display:none;}
 .mmoProf{position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);display:flex;align-items:center;gap:calc(var(--u)*6);pointer-events:none;}
@@ -5134,7 +5134,7 @@ const Game = (() => {
     burst(p.x, p.y, 36, '#8effcf', { sp1: 320, r: 3 });
     /* 포탈을 지나 북쪽 노호령 절벽 마당으로 */
     p.x = FIELD.arenaSpawn.x; p.y = FIELD.arenaSpawn.y; p.trail = [];
-    S.cam.x = clamp(p.x - VW / 2, 0, FW - VW); S.cam.y = clamp(p.y - VH * .56, 0, FH - VH);
+    S.cam.x = clamp(p.x - VW / 2, 0, FW - VW); S.cam.y = clamp(p.y - VH * .68, -190, FH - VH);
     spawnBoss();
     fieldFeed('북쪽 노호령 · 복면 두목이(가) 나타났습니다!', 'boss');
     UI.waveNotice('에메랄드 포탈', '복면 두목', '노호령 절벽 — 결전이 시작된다');
@@ -5242,9 +5242,10 @@ const Game = (() => {
       po.gauge = Math.max(0, Math.min(1, po.gauge + (d < po.r ? dt * 3 : -dt * 2)));
     }
     FO.near = near;
-    /* 부드러운 카메라 추적 */
-    const tx = clamp(p.x + p.facing * 26 - VW / 2, 0, FW - VW);
-    const ty = clamp(p.y - 18 - VH * .56, 0, FH - VH);
+    /* 부드러운 카메라 추적 (보스 결전장은 위쪽 여백을 살짝 보여 보스를 화면 안에 당긴다) */
+    let tx = clamp(p.x + p.facing * 26 - VW / 2, 0, FW - VW);
+    let ty = clamp(p.y - 18 - VH * .56, 0, FH - VH);
+    if (FO.inBoss) { tx = clamp(p.x - VW / 2, 0, FW - VW); ty = clamp(p.y - VH * .68, -190, FH - VH); }
     const k = Math.min(1, dt * 5.2);
     S.cam.x += (tx - S.cam.x) * k; S.cam.y += (ty - S.cam.y) * k;
     /* 바이옴 — 구역 배너 */
@@ -5437,6 +5438,16 @@ const Game = (() => {
     const map = fieldImg();
     const x0 = Math.max(0, Math.floor(cam.x - 6)), y0 = Math.max(0, Math.floor(cam.y - 6));
     const w = Math.min(FW - x0, Math.ceil(VW + 12)), h = Math.min(FH - y0, Math.ceil(VH + 12));
+    /* 월드 위쪽 여백(보스 결전장 카메라) — 밤하늘 안개로 자연스럽게 이어 준다 */
+    if (cam.y < 2) {
+      const top = Math.min(0, cam.y) - 10;
+      ctx.fillStyle = '#07131a'; ctx.fillRect(cam.x - 10, top, VW + 20, -top + 14);
+      const ng = ctx.createLinearGradient(0, top, 0, 90);
+      ng.addColorStop(0, 'rgba(9,24,32,.95)'); ng.addColorStop(.5, 'rgba(26,52,62,.55)'); ng.addColorStop(1, 'rgba(40,70,80,0)');
+      ctx.fillStyle = ng; ctx.fillRect(cam.x - 10, top, VW + 20, 90 - top);
+      ctx.fillStyle = 'rgba(190,230,240,.5)';
+      for (let i = 0; i < 16; i++) { const sx0 = cam.x + ((i * 197.3) % VW) + Math.sin(S.t * .5 + i) * 6, sy0 = top + 12 + ((i * 53.7) % Math.max(20, -top - 8)); ctx.beginPath(); ctx.arc(sx0, sy0, 1 + (i % 3) * .5, 0, TAU); ctx.fill(); }
+    }
     if (map && !S.dbgNoMap) ctx.drawImage(map, x0, y0, w, h, x0, y0, w, h);
     else { ctx.fillStyle = '#0b1618'; ctx.fillRect(x0, y0, w, h); }
     if (FO) {
