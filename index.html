@@ -481,7 +481,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 @keyframes upPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
 
 /* ============================================================
-   v0.3.0-alpha — 🎒 가방(장비 6슬롯 · 강화 · 분해) · 📜 비급함 · 획득 토스트
+   v0.3.0-alpha — 가방(장비 6슬롯 · 강화 · 분해) · 비급함 · 획득 토스트  → v0.4.0-alpha 武庫·秘笈 테마로 계승
    ============================================================ */
 .hudTop .left{max-width:calc(100% - var(--u)*134);}
 .iconBtn.bagBtn{width:auto;min-width:calc(var(--u)*52);padding:0 calc(var(--u)*8);border-radius:calc(var(--u)*18);gap:calc(var(--u)*3);
@@ -712,6 +712,694 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .lootToast .ltNm{font-family:var(--serif);font-size:calc(var(--u)*12.6);color:#fff6e2;letter-spacing:calc(var(--u)*.4);}
 @keyframes lootIn{0%{opacity:0;transform:translateY(calc(var(--u)*16)) scale(.92)}7%{opacity:1;transform:none}
   82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(calc(var(--u)*-10)) scale(.97)}}
+/* ============================================================
+   v0.4.0-alpha — 武庫 무고(착용샷 페이퍼돌 · 실시간 외형) · 秘笈 비급함(두루마리·고서) · 남/여 8인
+   옻칠 목재 · 한지 결 · 금테/옥빛 모서리 · 붉은 낙관(武庫 / 秘笈) · 등급×강화 시각 진화
+   ============================================================ */
+/* ---------- 남/여 세그먼트 (타이틀 · 무고 공용) ---------- */
+.genderSeg{display:inline-flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*2.5) calc(var(--u)*3);border-radius:calc(var(--u)*18);flex:0 0 auto;
+  border:1px solid rgba(243,201,107,.45);background:linear-gradient(180deg,rgba(46,28,14,.92),rgba(14,9,6,.95));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45), 0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.35);}
+.genderSeg .genDot{font-size:calc(var(--u)*9);color:rgba(243,201,107,.55);line-height:1;}
+.genderSeg .genBtn{display:inline-flex;align-items:baseline;gap:calc(var(--u)*2.5);padding:calc(var(--u)*3.5) calc(var(--u)*7);border-radius:calc(var(--u)*14);line-height:1;
+  border:1px solid transparent;color:rgba(233,226,208,.55);font-family:var(--ui);}
+.genderSeg .genBtn b{font-family:var(--serif);font-size:calc(var(--u)*12.6);font-weight:700;}
+.genderSeg .genBtn i{font-style:normal;font-size:calc(var(--u)*8.4);letter-spacing:calc(var(--u)*.4);}
+.genderSeg .genBtn.on{color:#241405;background:linear-gradient(180deg,#ffeab4,#f3c96b 55%,#cf9c3a);border-color:#ffeec0;
+  box-shadow:0 0 calc(var(--u)*10) rgba(243,201,107,.45);}
+.genderSeg .genBtn.on b{font-weight:800;}
+.genderSeg .genBtn:active{transform:scale(.96);}
+.clsHead{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*8);}
+.clsHead .chL{display:flex;flex-direction:column;min-width:0;flex:1;overflow:hidden;}
+.clsHead .chL .t{line-height:1.15;}
+.clsHead .chL .s{margin-top:calc(var(--u)*1);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---------- 武庫 옻칠 목함 테마 ---------- */
+#bag{background:
+  radial-gradient(125% 44% at 50% 0%, rgba(96,48,18,.62), transparent 72%),
+  radial-gradient(100% 56% at 50% 108%, rgba(34,16,8,.92), transparent 70%),
+  repeating-linear-gradient(91deg, rgba(255,220,170,.03) 0 2px, transparent 2px 9px, rgba(0,0,0,.06) 9px 11px, transparent 11px 24px),
+  linear-gradient(180deg,#1c110a 0%,#130b07 46%,#0a0604 100%);}
+#bag::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(46% 26% at 14% 10%, rgba(243,201,107,.09), transparent 70%),
+    radial-gradient(42% 24% at 88% 74%, rgba(168,52,36,.09), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,238,205,.018) 0 1px, transparent 1px 5px);}
+#bag .bagSheet{position:absolute;inset:0;z-index:1;}
+#bag .bagHead{padding:calc(var(--u)*13) calc(var(--u)*12) calc(var(--u)*5);}
+#bag .bagHead .back{border:1px solid rgba(243,201,107,.5);color:#ffe7b0;background:radial-gradient(70% 70% at 50% 35%,rgba(84,48,22,.9),rgba(14,9,6,.94));
+  box-shadow:0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.4);}
+.wuSeal{display:inline-flex;align-items:center;justify-content:center;padding:calc(var(--u)*2.5) calc(var(--u)*5);border-radius:calc(var(--u)*3);line-height:1.1;
+  font-family:var(--serif);font-size:calc(var(--u)*12.6);font-weight:800;letter-spacing:calc(var(--u)*.6);color:#f8e6c2;
+  background:linear-gradient(160deg,#a8232f,#6a0f1a);border:1px solid rgba(255,214,170,.55);
+  box-shadow:0 calc(var(--u)*2) calc(var(--u)*8) rgba(110,10,22,.6), inset 0 0 0 1px rgba(255,220,180,.25);}
+.wuSeal.sm{font-size:calc(var(--u)*9.4);padding:calc(var(--u)*1.5) calc(var(--u)*4);letter-spacing:calc(var(--u)*.3);vertical-align:middle;margin-right:calc(var(--u)*4);}
+.bhTitle h2 .wt{background:linear-gradient(180deg,#fff3d6,#f3c96b 55%,#c8983c);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.bhTitle .sub{color:rgba(236,220,190,.5);}
+.curChip{color:rgba(236,220,190,.58);}
+.bagTabs .bt{border-radius:calc(var(--u)*5);min-height:calc(var(--u)*38);font-size:calc(var(--u)*13);letter-spacing:calc(var(--u)*1.1);
+  color:rgba(236,220,190,.66);border:1px solid rgba(243,201,107,.26);background:linear-gradient(180deg,rgba(48,28,15,.86),rgba(16,10,6,.94));}
+.bagTabs .bt .btH{font-family:var(--serif);font-size:calc(var(--u)*10.6);opacity:.72;margin-right:calc(var(--u)*3);letter-spacing:calc(var(--u)*.8);}
+.bagTabs .bt.on{color:#2a1806;background:linear-gradient(180deg,#ffeab4,#f0c066 52%,#c8943a);border-color:#ffe9b0;
+  box-shadow:0 calc(var(--u)*2) calc(var(--u)*12) rgba(243,201,107,.3), inset 0 1px 0 #fff4d6;}
+.bagTabs .bt.on .btH{opacity:.85;}
+#bag .bagBody{padding:calc(var(--u)*2) calc(var(--u)*11) calc(var(--u)*22);display:flex;flex-direction:column;}
+#bag .bagBody.gearMode > .wuDoll{order:1;}
+#bag .bagBody.gearMode > .wuStats{order:2;}
+#bag .bagBody.gearMode > .wuInv{order:3;}
+
+/* ---------- 전투력 명판 ---------- */
+.powerStrip{border-radius:calc(var(--u)*5);border:1px solid rgba(243,201,107,.36);padding:calc(var(--u)*6) calc(var(--u)*9);gap:calc(var(--u)*8);
+  background:linear-gradient(100deg,rgba(82,44,18,.7),rgba(18,11,7,.92) 72%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 calc(var(--u)*2) calc(var(--u)*10) rgba(0,0,0,.4);}
+.psMain span{color:rgba(243,201,107,.78);font-size:calc(var(--u)*8.2);letter-spacing:calc(var(--u)*1.2);}
+.psMain b{font-family:var(--serif);font-size:calc(var(--u)*22);color:#ffd77a;text-shadow:0 0 calc(var(--u)*8) rgba(243,201,107,.4);}
+.psSide{font-size:calc(var(--u)*8.4);line-height:1.6;color:rgba(236,220,190,.68);}
+.psSide b{color:#f8e8c4;}
+
+/* ---------- 페이퍼돌 (무고 착용샷) ---------- */
+.wuDoll{min-width:0;}
+.pdBar{display:flex;align-items:stretch;gap:calc(var(--u)*6);margin-bottom:calc(var(--u)*6);}
+.pdBar .powerStrip{flex:1;min-width:0;margin-bottom:0;}
+.pdBar .genderSeg{align-self:center;}
+.pdRoom{position:relative;width:100%;max-width:calc(var(--u)*420);margin:0 auto;height:calc(var(--u)*300);border-radius:calc(var(--u)*7);overflow:hidden;
+  border:1px solid rgba(243,201,107,.46);
+  background:
+    radial-gradient(56% 46% at 50% 46%, color-mix(in srgb, var(--aura) 30%, transparent), transparent 72%),
+    radial-gradient(120% 76% at 50% 0%, rgba(86,46,20,.6), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(255,236,200,.025) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 1px, transparent 1px 8px),
+    linear-gradient(180deg,#24140b 0%,#170d07 52%,#0c0705 100%);
+  box-shadow:inset 0 0 calc(var(--u)*28) rgba(0,0,0,.66), 0 calc(var(--u)*4) calc(var(--u)*16) rgba(0,0,0,.45);}
+.pdRoom::before{content:'';position:absolute;inset:calc(var(--u)*4);border-radius:calc(var(--u)*4);pointer-events:none;z-index:1;border:1px solid rgba(243,201,107,.17);}
+.pdCorner{position:absolute;width:calc(var(--u)*16);height:calc(var(--u)*16);z-index:5;pointer-events:none;border:calc(var(--u)*2) solid rgba(243,201,107,.8);}
+.pdCorner.tl{left:calc(var(--u)*4);top:calc(var(--u)*4);border-right:0;border-bottom:0;border-top-left-radius:calc(var(--u)*4);}
+.pdCorner.tr{right:calc(var(--u)*4);top:calc(var(--u)*4);border-left:0;border-bottom:0;border-top-right-radius:calc(var(--u)*4);}
+.pdCorner.bl{left:calc(var(--u)*4);bottom:calc(var(--u)*4);border-right:0;border-top:0;border-bottom-left-radius:calc(var(--u)*4);}
+.pdCorner.br{right:calc(var(--u)*4);bottom:calc(var(--u)*4);border-left:0;border-top:0;border-bottom-right-radius:calc(var(--u)*4);}
+
+/* 금실(SVG 연결선) */
+.pdThreads{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
+.pdThreads path{fill:none;stroke:url(#pdGold);stroke-width:1.4;stroke-linecap:round;opacity:.9;stroke-dasharray:5 4;
+  animation:pdThread 2.8s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*2.5) rgba(243,201,107,.7));}
+@keyframes pdThread{to{stroke-dashoffset:-18}}
+.pdThreads .pdAnchor{fill:#ffe9a8;filter:drop-shadow(0 0 calc(var(--u)*3) #ffcf6a);}
+
+/* 양옆 6슬롯 — 좌: 무기·반지 / 우: 투구·갑옷·망토·신발 */
+.pdCol{position:absolute;width:calc(var(--u)*100);display:flex;flex-direction:column;z-index:4;}
+.pdCol.left{left:calc(var(--u)*4);top:calc(var(--u)*30);gap:calc(var(--u)*74);}
+.pdCol.right{right:calc(var(--u)*4);top:calc(var(--u)*10);gap:calc(var(--u)*5);}
+.pdCol .eqCard{height:calc(var(--u)*66);gap:calc(var(--u)*.5);padding:calc(var(--u)*4) calc(var(--u)*3) calc(var(--u)*3.5);border-radius:calc(var(--u)*4);
+  border:1px solid color-mix(in srgb,var(--gc) 64%, rgba(243,201,107,.35));
+  background:
+    radial-gradient(80% 70% at 50% 30%, color-mix(in srgb,var(--gc) 22%, transparent), transparent 74%),
+    linear-gradient(180deg,rgba(36,21,12,.95),rgba(13,8,6,.97));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), inset 0 calc(var(--u)*1.5) 0 color-mix(in srgb,var(--gc) 45%, transparent),
+    0 0 calc(var(--u)*8) color-mix(in srgb,var(--gc) 26%, transparent);}
+.pdCol .eqCard::after{content:'';position:absolute;inset:calc(var(--u)*2.5);border-radius:calc(var(--u)*3);pointer-events:none;z-index:1;
+  border:1px solid color-mix(in srgb,var(--gc) 30%, transparent);opacity:.55;}
+.pdCol .eqCard.g3{border-color:color-mix(in srgb,var(--gc) 72%, #ffb347);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 calc(var(--u)*10) color-mix(in srgb,var(--glow) 44%, transparent);}
+.pdCol .eqCard.g4{border-color:#ffe08a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 calc(var(--u)*12) rgba(255,190,70,.62), 0 0 calc(var(--u)*4) rgba(255,74,74,.5);}
+.pdCol .eqCard.empty{border-style:dashed;border-color:rgba(190,160,120,.36);background:rgba(14,9,6,.6);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);}
+.pdCol .eqCard.empty::after{border-style:dashed;border-color:rgba(190,160,120,.2);}
+.pdCol .eqCard.bad{border-color:rgba(255,110,110,.6);}
+.eqSeal{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*4);z-index:2;min-width:calc(var(--u)*15);height:calc(var(--u)*15);padding:0 calc(var(--u)*2);display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:calc(var(--u)*9.2);font-weight:700;line-height:1;color:#f8e6c2;border-radius:calc(var(--u)*2.5);
+  background:linear-gradient(160deg,#a8232f,#6a0f1a);border:1px solid rgba(255,214,170,.45);}
+.eqEn{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*4);z-index:2;font-family:var(--ui);font-size:calc(var(--u)*8.8);font-weight:800;line-height:1.35;
+  color:#1d1205;background:linear-gradient(180deg,#fff0c0,#f3c96b);border-radius:calc(var(--u)*4);padding:0 calc(var(--u)*4);box-shadow:0 0 calc(var(--u)*6) rgba(243,201,107,.45);}
+.eqEn.dim{background:rgba(255,255,255,.07);color:rgba(233,226,208,.4);box-shadow:none;}
+.eqEn.hi{background:linear-gradient(180deg,#fff7d6,#ffd257 60%,#f09a1e);box-shadow:0 0 calc(var(--u)*9) rgba(255,190,70,.7);}
+.eqIcon{width:calc(var(--u)*30);height:calc(var(--u)*30);display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative;z-index:1;
+  background:radial-gradient(70% 70% at 50% 35%,color-mix(in srgb,var(--gc) 34%,transparent),rgba(0,0,0,.25));}
+.eqIcon svg{width:68%;height:68%;}
+.pdCol .eqCard .eqIcon{width:calc(var(--u)*23);height:calc(var(--u)*23);margin-top:calc(var(--u)*2.5);}
+.pdCol .eqCard .eqName{width:100%;font-family:var(--serif);font-size:calc(var(--u)*10);line-height:1.2;color:#f6f1e4;letter-spacing:calc(var(--u)*.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:2;}
+.pdCol .eqCard .eqMeta{width:100%;font-size:calc(var(--u)*7.4);color:rgba(236,220,190,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:2;}
+.pdCol .eqCard .eqMeta b{color:var(--gc);font-weight:700;}
+.pdCol .eqCard .eqSeal{left:calc(var(--u)*3);top:calc(var(--u)*3);min-width:calc(var(--u)*13);height:calc(var(--u)*13);font-size:calc(var(--u)*8.2);}
+.pdCol .eqCard .eqEn{right:calc(var(--u)*3);top:calc(var(--u)*3);font-size:calc(var(--u)*8.2);}
+.eqCard .ghost,.mSlot .ghost{font-size:calc(var(--u)*13);color:rgba(233,226,208,.35);}
+
+/* 중앙 캐릭터 + 오라 + 실시간 외형 오버레이 */
+.pdHero{position:absolute;left:50%;top:0;width:calc(var(--u)*250);height:100%;transform:translateX(-50%);z-index:3;pointer-events:none;}
+.pdHalo{position:absolute;left:50%;top:46%;width:calc(var(--u)*250);height:calc(var(--u)*250);transform:translate(-50%,-50%);border-radius:50%;z-index:0;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--aura) 44%, transparent), color-mix(in srgb, var(--aura) 16%, transparent) 52%, transparent 74%);
+  opacity:.85;animation:pdHalo 3.4s ease-in-out infinite;}
+@keyframes pdHalo{0%,100%{opacity:.66;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+.pdHaloRing{position:absolute;left:50%;top:47%;width:calc(var(--u)*214);height:calc(var(--u)*214);transform:translate(-50%,-50%);border-radius:50%;z-index:0;
+  border:calc(var(--u)*1) dashed color-mix(in srgb, var(--aura) 55%, transparent);animation:pdSpin 30s linear infinite;}
+@keyframes pdSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pdHeroImg{position:absolute;left:50%;bottom:calc(var(--u)*12);width:calc(var(--u)*272);height:calc(var(--u)*272);transform:translateX(-50%);z-index:2;object-fit:contain;
+  filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*10) rgba(0,0,0,.62)) drop-shadow(0 0 calc(var(--u)*8) color-mix(in srgb, var(--aura) 55%, transparent));
+  animation:pdBob 3.8s ease-in-out infinite;}
+@keyframes pdBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(calc(var(--u)*-3))}}
+.pdFeet{position:absolute;left:50%;bottom:calc(var(--u)*7);width:calc(var(--u)*170);height:calc(var(--u)*30);transform:translateX(-50%);border-radius:50%;z-index:3;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--aura) 82%, transparent) 0%, color-mix(in srgb, var(--aura) 30%, transparent) 48%, transparent 76%);
+  filter:drop-shadow(0 0 calc(var(--u)*14) var(--aura));}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+
+/* 망토 — 등 뒤 휘날리는 비단 */
+.ovCloak{z-index:1;overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*4) var(--glow));}
+.ovCloak .clkSway{transform-origin:125px 98px;animation:clkSway 3s ease-in-out infinite;}
+@keyframes clkSway{0%,100%{transform:rotate(-2.4deg) skewX(1.4deg)}50%{transform:rotate(2.6deg) skewX(-1.8deg)}}
+.ovCloak.g1{opacity:.86;}
+.ovCloak.g2{opacity:.94;filter:drop-shadow(0 0 calc(var(--u)*6) var(--glow));}
+.ovCloak.g3{filter:drop-shadow(0 0 calc(var(--u)*8) var(--glow)) drop-shadow(0 0 calc(var(--u)*4) var(--gc));}
+.ovCloak.g4{filter:drop-shadow(0 0 calc(var(--u)*10) #ff5a45) drop-shadow(0 0 calc(var(--u)*6) #ffd84a);}
+.ovCloak .clkDragon{animation:clkDragon 2.2s linear infinite;}
+@keyframes clkDragon{to{stroke-dashoffset:-18}}
+
+/* 갑옷 — 흉부 호심경 · 문양 광휘 */
+.ovArmor{z-index:3;}
+.ovArmor .arGlow{position:absolute;left:50%;top:calc(var(--u)*84);width:calc(var(--u)*112);height:calc(var(--u)*104);transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--gc) 60%, transparent), transparent 72%);mix-blend-mode:screen;animation:arPulse 2.6s ease-in-out infinite;}
+@keyframes arPulse{0%,100%{opacity:.5;transform:translateX(-50%) scale(.94)}50%{opacity:.95;transform:translateX(-50%) scale(1.05)}}
+.ovArmor .arMirror{position:absolute;left:50%;top:calc(var(--u)*114);width:calc(var(--u)*30);height:calc(var(--u)*30);transform:translate(-50%,-50%);border-radius:50%;
+  border:calc(var(--u)*2.4) solid color-mix(in srgb, var(--gc) 70%, #f3c96b);
+  background:radial-gradient(circle at 36% 32%, #fff 0 12%, var(--gc) 36%, color-mix(in srgb, var(--glow) 80%, #000) 100%);
+  box-shadow:0 0 calc(var(--u)*12) var(--gc), inset 0 0 calc(var(--u)*6) rgba(255,255,255,.55);}
+.ovArmor .arMirror::after{content:'';position:absolute;inset:calc(var(--u)*-7);border-radius:50%;border:calc(var(--u)*1) dashed color-mix(in srgb, var(--gc) 65%, transparent);animation:arSpin 9s linear infinite;}
+@keyframes arSpin{to{transform:rotate(360deg)}}
+.ovArmor .arPlate{position:absolute;left:50%;top:calc(var(--u)*84);width:calc(var(--u)*120);height:calc(var(--u)*58);transform:translateX(-50%);border-radius:50%;
+  border-top:calc(var(--u)*1.6) solid color-mix(in srgb, var(--gc) 70%, transparent);border-bottom:calc(var(--u)*1.2) solid color-mix(in srgb, var(--gc) 45%, transparent);opacity:.8;}
+
+/* 무기 — 직업 재질·등급별 빛나는 칼날·오라 */
+.ovWeapon{z-index:4;}
+.ovWeapon .wpGlow{position:absolute;left:calc(var(--u)*-8);top:calc(var(--u)*118);width:calc(var(--u)*176);height:calc(var(--u)*22);transform-origin:50% 50%;transform:rotate(-34deg);
+  clip-path:polygon(0 50%, 16% 30%, 80% 0, 100% 50%, 80% 100%, 16% 70%);
+  background:linear-gradient(90deg, transparent 0%, var(--wc2) 20%, var(--wc1) 44%, #fff 52%, var(--wc1) 62%, var(--wc2) 82%, transparent 100%);
+  filter:drop-shadow(0 0 calc(var(--u)*8) var(--wc2)) drop-shadow(0 0 calc(var(--u)*4) var(--wc1));opacity:.86;
+  animation:wpGlow 1.7s ease-in-out infinite;mix-blend-mode:screen;}
+@keyframes wpGlow{0%,100%{opacity:.62;transform:rotate(-34deg) scaleX(.95)}50%{opacity:1;transform:rotate(-34deg) scaleX(1.05)}}
+.ovWeapon .wpCore{position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*131);width:calc(var(--u)*140);height:calc(var(--u)*4);transform-origin:50% 50%;transform:rotate(-34deg);border-radius:calc(var(--u)*4);
+  background:linear-gradient(90deg, transparent, #fff 30%, var(--wc1) 60%, transparent);filter:blur(calc(var(--u)*.6)) drop-shadow(0 0 calc(var(--u)*6) #fff);
+  animation:wpCore 1.7s ease-in-out infinite;mix-blend-mode:screen;}
+@keyframes wpCore{0%,100%{opacity:.7}50%{opacity:1}}
+.ovWeapon .wpSparks{position:absolute;left:calc(var(--u)*20);top:calc(var(--u)*146);width:calc(var(--u)*122);height:calc(var(--u)*92);
+  background:
+    radial-gradient(circle at 18% 40%, var(--wc1) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 42% 70%, #fff 0 1.2px, transparent 2.6px),
+    radial-gradient(circle at 66% 30%, var(--wc2) 0 1.8px, transparent 3.2px),
+    radial-gradient(circle at 82% 62%, var(--wc1) 0 1.2px, transparent 2.6px);
+  animation:wpSpark 1.3s ease-in-out infinite;}
+@keyframes wpSpark{0%,100%{opacity:.25;transform:translateY(2px) scale(.96)}50%{opacity:1;transform:translateY(-3px) scale(1.04)}}
+.ovWeapon .wpStorm{position:absolute;left:50%;top:calc(var(--u)*170);width:calc(var(--u)*214);height:calc(var(--u)*214);transform:translate(-50%,-50%);border-radius:50%;z-index:-1;
+  background:conic-gradient(from 0deg, transparent 0 12%, rgba(255,90,69,.55) 22%, transparent 34%, rgba(255,216,74,.6) 48%, transparent 60%, rgba(255,90,69,.5) 74%, transparent 86%, rgba(255,216,74,.55) 96%);
+  -webkit-mask:radial-gradient(closest-side, transparent 40%, #000 58% 76%, transparent 82%);mask:radial-gradient(closest-side, transparent 40%, #000 58% 76%, transparent 82%);
+  animation:wpStorm 2.4s linear infinite;filter:blur(calc(var(--u)*1));}
+@keyframes wpStorm{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* 투구 — 머리 위 관·금테·광륜 */
+.ovHelm{z-index:5;left:50%;top:calc(var(--u)*-4);width:calc(var(--u)*112);height:calc(var(--u)*66);transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*5) var(--gc));}
+.ovHelm .hlFloat{transform-origin:60px 34px;animation:hlFloat 3.2s ease-in-out infinite;}
+@keyframes hlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+.ovHelm .hlHalo{transform-origin:60px 31px;animation:hlSpin 14s linear infinite;}
+@keyframes hlSpin{to{transform:rotate(360deg)}}
+.ovHelm .hlHalo2{animation:arPulse2 2.6s ease-in-out infinite;}
+@keyframes arPulse2{0%,100%{opacity:.5}50%{opacity:1}}
+.ovHelm .hlRays{transform-origin:60px 32px;animation:hlSpin 22s linear infinite reverse;}
+.ovHelm .hlGem{filter:drop-shadow(0 0 calc(var(--u)*4) #fff);}
+.ovHelm.g4 .hlHalo{stroke-width:3;}
+
+/* 반지 — 손 부부 보석 반짝임 */
+.ovRing{z-index:5;left:calc(var(--u)*134);top:calc(var(--u)*138);width:calc(var(--u)*56);height:calc(var(--u)*56);}
+.ovRing .rgGem{position:absolute;left:50%;top:50%;width:calc(var(--u)*15);height:calc(var(--u)*15);transform:translate(-50%,-50%) rotate(45deg);
+  background:linear-gradient(135deg,#fff 0 16%, var(--gc) 40%, color-mix(in srgb, var(--glow) 85%, #000) 100%);
+  border:1px solid rgba(255,255,255,.6);box-shadow:0 0 calc(var(--u)*12) var(--gc), 0 0 calc(var(--u)*22) color-mix(in srgb, var(--gc) 60%, transparent);
+  animation:rgTwinkle 1.9s ease-in-out infinite;}
+.ovRing .rgGem::before,.ovRing .rgGem::after{content:'';position:absolute;left:50%;top:50%;width:calc(var(--u)*44);height:calc(var(--u)*1.4);transform:translate(-50%,-50%);
+  background:linear-gradient(90deg,transparent,var(--gc),transparent);}
+.ovRing .rgGem::after{transform:translate(-50%,-50%) rotate(90deg);}
+@keyframes rgTwinkle{0%,100%{opacity:.5;transform:translate(-50%,-50%) rotate(45deg) scale(.8)}50%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.15)}}
+.ovRing .rgGem2{position:absolute;left:calc(var(--u)*14);top:calc(var(--u)*30);width:calc(var(--u)*7);height:calc(var(--u)*7);transform:rotate(45deg);background:var(--gc);box-shadow:0 0 calc(var(--u)*8) var(--gc);animation:rgTwinkle 2.3s ease-in-out infinite;}
+.ovRing .rgGem3{position:absolute;left:calc(var(--u)*36);top:calc(var(--u)*12);width:calc(var(--u)*6);height:calc(var(--u)*6);transform:rotate(45deg);background:#ffd84a;box-shadow:0 0 calc(var(--u)*8) #ffd84a;animation:rgTwinkle 1.6s ease-in-out infinite;}
+
+/* 신발 — 발밑 질풍 진법 링 (등급별 색·회전 속도) */
+.ovBoots{z-index:3;top:auto;right:auto;left:50%;bottom:calc(var(--u)*3);width:calc(var(--u)*190);height:calc(var(--u)*44);transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 0 calc(var(--u)*5) var(--boot));}
+.ovBoots .btRing{animation:btDash var(--spin,4s) linear infinite;}
+.ovBoots .btRing2{animation:btDash2 calc(var(--spin,4s)*.6) linear infinite;}
+.ovBoots .btRing3{animation:btDash3 calc(var(--spin,4s)*1.4) linear infinite reverse;}
+.ovBoots .btGlow{animation:arPulse2 2.4s ease-in-out infinite;}
+@keyframes btDash{to{stroke-dashoffset:-104}}
+@keyframes btDash2{to{stroke-dashoffset:-52}}
+@keyframes btDash3{to{stroke-dashoffset:-18}}
+
+/* 중앙 캐릭터 강화 구간(+4/+7/+10) 이펙트 */
+.pdRuneRing{position:absolute;left:50%;top:47%;width:calc(var(--u)*236);height:calc(var(--u)*236);transform:translate(-50%,-50%);border-radius:50%;z-index:1;pointer-events:none;opacity:0;
+  background:conic-gradient(from 0deg, transparent 0 62%, rgba(255,214,110,.95) 78%, rgba(255,255,255,.95) 84%, transparent 92%);
+  -webkit-mask:radial-gradient(closest-side, transparent 72%, #000 74% 79%, transparent 81%);mask:radial-gradient(closest-side, transparent 72%, #000 74% 79%, transparent 81%);}
+.pdRoom.enT7 .pdRuneRing,.pdRoom.enT10 .pdRuneRing{opacity:1;animation:pdSpinFast 3.2s linear infinite;}
+.pdRoom.enT10 .pdRuneRing{animation-duration:2s;filter:drop-shadow(0 0 calc(var(--u)*8) #ffd257);}
+@keyframes pdSpinFast{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pdStorm{position:absolute;left:50%;top:47%;width:calc(var(--u)*300);height:calc(var(--u)*300);transform:translate(-50%,-50%);border-radius:50%;z-index:0;pointer-events:none;opacity:0;
+  background:conic-gradient(from 0deg, transparent 0 10%, rgba(255,90,69,.5) 22%, transparent 34%, rgba(255,216,74,.55) 48%, transparent 60%, rgba(255,90,69,.45) 74%, transparent 86%, rgba(255,216,74,.5) 96%);
+  -webkit-mask:radial-gradient(closest-side, transparent 34%, #000 52% 70%, transparent 78%);mask:radial-gradient(closest-side, transparent 34%, #000 52% 70%, transparent 78%);}
+.pdRoom.enT10 .pdStorm{opacity:.9;animation:pdSpinFast 5s linear infinite;}
+.pdEmbers{position:absolute;left:50%;top:48%;width:calc(var(--u)*210);height:calc(var(--u)*230);transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(circle at 22% 78%, rgba(255,214,120,.95) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 80% 66%, rgba(255,190,90,.9) 0 1.4px, transparent 2.8px),
+    radial-gradient(circle at 40% 90%, rgba(255,240,180,.9) 0 1.3px, transparent 2.6px),
+    radial-gradient(circle at 64% 84%, rgba(255,214,120,.85) 0 1.4px, transparent 2.8px);}
+.pdRoom.enT4 .pdEmbers,.pdRoom.enT7 .pdEmbers,.pdRoom.enT10 .pdEmbers{opacity:1;animation:pdEmber 2.4s ease-in-out infinite;}
+@keyframes pdEmber{0%,100%{transform:translate(-50%,-50%) translateY(3px);opacity:.35}50%{transform:translate(-50%,-50%) translateY(-5px);opacity:1}}
+.pdRoom.enT10{border-color:#ffe9a8;box-shadow:inset 0 0 calc(var(--u)*28) rgba(0,0,0,.66), 0 0 0 calc(var(--u)*2) rgba(168,80,20,.85), 0 0 calc(var(--u)*16) rgba(255,200,90,.55);}
+
+/* 등급·강화 시각 진화 (+4/+7/+10) — 슬롯 · 격자 · 상세 카드 공통 */
+.t4{animation:enPulse 2.6s ease-in-out infinite;}
+@keyframes enPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
+.t4::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
+  background:
+    radial-gradient(circle at 22% 76%, rgba(255,214,120,.95) 0 1.2px, transparent 2.6px),
+    radial-gradient(circle at 74% 62%, rgba(255,190,90,.9) 0 1px, transparent 2.2px),
+    radial-gradient(circle at 46% 28%, rgba(255,240,180,.85) 0 1px, transparent 2px);
+  animation:enEmber 2.2s ease-in-out infinite;}
+@keyframes enEmber{0%,100%{opacity:.2;transform:translateY(1.5px)}50%{opacity:.95;transform:translateY(-1.5px)}}
+.eqCard.t7,.icCell.t7,.wuCard.t7{box-shadow:0 0 0 1px rgba(255,226,150,.85), 0 0 calc(var(--u)*11) rgba(255,200,90,.62), inset 0 0 calc(var(--u)*10) rgba(255,200,90,.28);overflow:hidden;}
+.t7::before{content:'';position:absolute;left:50%;top:50%;width:180%;height:180%;margin:-90% 0 0 -90%;pointer-events:none;z-index:1;border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 62%, rgba(255,230,150,.85) 78%, rgba(255,255,255,.95) 84%, transparent 92%);
+  -webkit-mask:radial-gradient(closest-side, transparent 70%, #000 72% 79%, transparent 82%);mask:radial-gradient(closest-side, transparent 70%, #000 72% 79%, transparent 82%);
+  animation:enSpin 3s linear infinite;}
+@keyframes enSpin{to{transform:rotate(360deg)}}
+.eqCard.t10,.icCell.t10{overflow:hidden;box-shadow:0 0 0 1px #ffe9a8, 0 0 0 2.6px rgba(150,58,18,.9), 0 0 0 3.6px #ffd257, 0 0 calc(var(--u)*14) rgba(255,190,70,.8), inset 0 0 calc(var(--u)*10) rgba(255,210,120,.32);}
+.t10::before{content:'';position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none;z-index:1;border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 8%, rgba(255,90,69,.6) 20%, transparent 32%, rgba(255,216,74,.7) 46%, transparent 58%, rgba(255,90,69,.55) 72%, transparent 84%, rgba(255,216,74,.6) 94%);
+  -webkit-mask:radial-gradient(closest-side, transparent 66%, #000 68% 78%, transparent 82%);mask:radial-gradient(closest-side, transparent 66%, #000 68% 78%, transparent 82%);
+  animation:enSpin 2.2s linear infinite;}
+.wuCard.t7,.wuCard.t10{overflow:hidden;}
+
+/* ---------- 능력치 패널 (모바일: 컴팩트 한 줄 / PC: 전용 패널) ---------- */
+.wuStats{margin-top:calc(var(--u)*7);padding:calc(var(--u)*6) calc(var(--u)*9);border-radius:calc(var(--u)*5);border:1px solid rgba(243,201,107,.24);
+  background:linear-gradient(180deg,rgba(44,26,14,.62),rgba(16,10,6,.8));}
+.stHead{display:none;align-items:center;gap:calc(var(--u)*5);}
+.stTitle{font-family:var(--serif);font-size:calc(var(--u)*13.4);letter-spacing:calc(var(--u)*1.4);color:#f6d68c;}
+.stHead em{margin-left:auto;font-style:normal;font-size:calc(var(--u)*8.8);color:rgba(236,220,190,.56);}
+.stCompact{font-size:calc(var(--u)*9.4);color:rgba(236,220,190,.74);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stCompact b{color:#ffe2a6;font-weight:800;}
+.stRows,.stFoot{display:none;}
+
+/* ---------- 무고 보관함 — 5열 정사각 아이콘 격자 ---------- */
+.icGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*6);margin-top:calc(var(--u)*6);}
+.icCell{position:relative;aspect-ratio:1/1;min-width:0;border-radius:calc(var(--u)*5);overflow:hidden;display:flex;align-items:center;justify-content:center;
+  border:calc(var(--u)*1.6) solid color-mix(in srgb,var(--gc) 65%, transparent);
+  background:radial-gradient(74% 62% at 50% 34%, color-mix(in srgb,var(--gc) 20%, transparent), transparent 74%), linear-gradient(180deg,#2c1a10 0%,#150c07 58%,#0b0604 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), 0 0 calc(var(--u)*8) color-mix(in srgb,var(--gc) 22%, transparent);}
+.icCell.g3{border-color:color-mix(in srgb,var(--gc) 70%, #ffb347);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 calc(var(--u)*10) color-mix(in srgb,var(--glow) 42%, transparent);}
+.icCell.g4{border-color:#ffe08a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 calc(var(--u)*12) rgba(255,190,70,.62), 0 0 calc(var(--u)*4) rgba(255,74,74,.5);}
+.icCell.bad{filter:saturate(.55);border-style:dashed;}
+.icCell:active{transform:scale(.96);}
+.icCell[data-mat]::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--mat) 40%, transparent), transparent 44%);mix-blend-mode:screen;}
+.icIc{width:58%;height:58%;display:flex;align-items:center;justify-content:center;margin-top:calc(var(--u)*-8);position:relative;z-index:1;
+  filter:drop-shadow(0 0 calc(var(--u)*3) color-mix(in srgb,var(--gc) 70%, transparent));}
+.icIc svg{width:100%;height:100%;}
+.icEn{position:absolute;left:calc(var(--u)*3.5);top:calc(var(--u)*3.5);z-index:2;font-family:var(--ui);font-size:calc(var(--u)*8.4);font-weight:800;line-height:1.45;padding:0 calc(var(--u)*3.6);border-radius:calc(var(--u)*3);
+  color:#1d1205;background:linear-gradient(180deg,#fff0c0,#f3c96b);}
+.icEn.dim{background:rgba(255,255,255,.07);color:rgba(233,226,208,.42);}
+.icEn.hi{background:linear-gradient(180deg,#fff7d6,#ffd257 58%,#f09a1e);box-shadow:0 0 calc(var(--u)*8) rgba(255,190,70,.75);color:#2a1604;}
+.icNm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:calc(var(--u)*6) calc(var(--u)*2) calc(var(--u)*2.5);font-family:var(--serif);font-size:calc(var(--u)*8.2);line-height:1.15;color:#f4ebd8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(180deg,transparent,rgba(8,5,3,.94) 48%);}
+.icMark{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*3);z-index:2;min-width:calc(var(--u)*14);height:calc(var(--u)*14);padding:0 calc(var(--u)*2.5);display:inline-flex;align-items:center;justify-content:center;border-radius:calc(var(--u)*3);font-size:calc(var(--u)*8);font-weight:800;line-height:1;white-space:nowrap;}
+.icMark.up{color:#052318;background:linear-gradient(180deg,#b6ffe2,#37d99f);box-shadow:0 0 calc(var(--u)*8) rgba(80,240,190,.7);font-size:calc(var(--u)*11.5);}
+.icMark.eq{color:#f8e6c2;background:linear-gradient(160deg,#a8232f,#6a0f1a);border:1px solid rgba(255,214,170,.5);}
+.icMark.bad{color:#ffb0a8;background:rgba(70,16,16,.82);border:1px solid rgba(255,110,110,.5);font-size:calc(var(--u)*7.4);}
+.fchip{border-radius:calc(var(--u)*4);min-height:calc(var(--u)*24);color:rgba(236,220,190,.74);border:1px solid rgba(243,201,107,.26);background:linear-gradient(180deg,rgba(52,30,15,.86),rgba(16,10,6,.93));}
+.fchip.on{color:#2a1806;background:linear-gradient(180deg,#ffeab4,#f0c066 55%,#c8943a);border-color:#ffe9b0;}
+.sortBtn{border-radius:calc(var(--u)*4);color:#ffe7ad;border:1px solid rgba(243,201,107,.36);background:rgba(243,201,107,.08);}
+.secTitle{margin:calc(var(--u)*9) calc(var(--u)*2) calc(var(--u)*5);align-items:center;}
+.secTitle span{color:#f6d68c;}
+.secTitle em{color:rgba(236,220,190,.46);}
+.actBar{position:sticky;bottom:calc(var(--u)*-4);z-index:6;display:flex;gap:calc(var(--u)*6);margin-top:calc(var(--u)*9);padding:calc(var(--u)*6);border-radius:calc(var(--u)*6);
+  border:1px solid rgba(243,201,107,.38);background:linear-gradient(180deg,rgba(40,22,11,.97),rgba(13,8,5,.985));
+  box-shadow:0 calc(var(--u)*-3) calc(var(--u)*14) rgba(0,0,0,.5), inset 0 1px 0 rgba(255,220,160,.16);}
+.abtn{border-radius:calc(var(--u)*4);min-height:calc(var(--u)*38);font-size:calc(var(--u)*11.4);letter-spacing:calc(var(--u)*.6);}
+.abtn.gold{border-radius:calc(var(--u)*4);}
+.abSeal{display:inline-flex;align-items:center;justify-content:center;width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:calc(var(--u)*2);font-family:var(--serif);font-size:calc(var(--u)*9.4);font-weight:800;line-height:1;
+  color:#f8e6c2;background:linear-gradient(160deg,#a8232f,#6a0f1a);border:1px solid rgba(255,214,170,.5);}
+.abtn.gold .abSeal{color:#2a1806;background:rgba(0,0,0,.14);border-color:rgba(60,34,6,.4);}
+
+/* ---------- 秘笈 비급함 — 두루마리 4권 + 고서 서책 카드 ---------- */
+.wuMan{min-width:0;}
+.mSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*7);padding:calc(var(--u)*4) 0 calc(var(--u)*6);}
+.mSlot{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);text-align:center;overflow:visible;
+  padding:calc(var(--u)*12) calc(var(--u)*3) calc(var(--u)*12);border-radius:calc(var(--u)*2);
+  border:1px solid color-mix(in srgb,var(--gc) 55%, #6b4a22);
+  background:
+    radial-gradient(92% 56% at 50% 0%, color-mix(in srgb,var(--gc) 22%, transparent), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(90,60,30,.05) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg,#f1e5c8 0%,#e4d3ac 46%,#cdb78b 100%);
+  box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(0,0,0,.55), inset 0 0 calc(var(--u)*10) rgba(110,74,28,.28);}
+.mSlot::before,.mSlot::after{content:'';position:absolute;left:calc(var(--u)*-2.5);right:calc(var(--u)*-2.5);height:calc(var(--u)*9);border-radius:calc(var(--u)*3);pointer-events:none;
+  background:
+    radial-gradient(circle at calc(var(--u)*3) 50%, #f3c96b 0 calc(var(--u)*2.3), transparent calc(var(--u)*2.6)),
+    radial-gradient(circle at calc(100% - var(--u)*3) 50%, #f3c96b 0 calc(var(--u)*2.3), transparent calc(var(--u)*2.6)),
+    linear-gradient(180deg,#633a1a 0%,#301809 55%,#1a0c05 100%);
+  box-shadow:inset 0 1px 0 rgba(255,224,170,.35), 0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.55);}
+.mSlot::before{top:calc(var(--u)*-1.5);}
+.mSlot::after{bottom:calc(var(--u)*-1.5);}
+.mSlot:active{transform:scale(.97);}
+.mSlot .msTop{width:100%;display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*1.5);padding:0 calc(var(--u)*1);}
+.mSlot .msLv{font-family:var(--ui);font-size:calc(var(--u)*7.6);font-weight:800;color:#2a1604;background:linear-gradient(180deg,#ffe9a8,#e6b450);border-radius:calc(var(--u)*3);padding:0 calc(var(--u)*3.4);line-height:1.45;}
+.mSlot .msGr{font-size:calc(var(--u)*7.6);font-weight:700;color:color-mix(in srgb,var(--gc) 72%, #3a2410);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mSlot .msIc{width:calc(var(--u)*30);height:calc(var(--u)*30);display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:radial-gradient(70% 70% at 50% 36%, rgba(255,255,255,.55), color-mix(in srgb,var(--gc) 22%, transparent) 72%);
+  border:1px solid color-mix(in srgb,var(--gc) 40%, transparent);box-shadow:0 0 calc(var(--u)*6) color-mix(in srgb,var(--gc) 35%, transparent);}
+.mSlot .msIc svg{width:68%;height:68%;}
+.mSlot .msName{width:100%;font-family:var(--serif);font-weight:700;font-size:calc(var(--u)*11.4);color:#2a1a0c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;}
+.mSlot .msHan{width:100%;font-family:var(--serif);font-size:calc(var(--u)*8.2);color:rgba(70,46,20,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mSlot.empty{border-style:dashed;border-color:rgba(160,128,84,.55);
+  background:linear-gradient(180deg,rgba(56,36,20,.62),rgba(22,13,8,.72));box-shadow:inset 0 0 calc(var(--u)*12) rgba(0,0,0,.5);}
+.mSlot.empty::before,.mSlot.empty::after{opacity:.4;}
+.mSlot.empty .msLv{background:rgba(255,255,255,.1);color:rgba(236,220,190,.55);}
+.mSlot.empty .msName{color:rgba(236,220,190,.55);font-weight:400;}
+.mSlot.empty .msHan{color:rgba(236,220,190,.32);}
+.mSlot.empty .msIc{background:rgba(0,0,0,.22);border-color:rgba(236,220,190,.2);box-shadow:none;}
+.mSlot.empty .ghost{color:rgba(236,220,190,.42);}
+.mSlot.g7,.mSlot.g8{border-color:color-mix(in srgb,var(--gc) 70%, #ffd84a);box-shadow:0 0 calc(var(--u)*14) color-mix(in srgb,var(--gc) 42%, transparent), 0 calc(var(--u)*3) calc(var(--u)*10) rgba(0,0,0,.55);}
+.mHint{margin-top:calc(var(--u)*4);padding:calc(var(--u)*6) calc(var(--u)*9);border-radius:calc(var(--u)*3);font-family:var(--serif);font-size:calc(var(--u)*9);line-height:1.55;
+  color:#3a2a16;border:1px solid rgba(120,90,50,.55);background:linear-gradient(180deg,#ecdfc0,#d7c39a);text-align:center;
+  box-shadow:0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.45), inset 0 1px 0 rgba(255,248,230,.6);}
+.manualList{gap:calc(var(--u)*7);margin-top:calc(var(--u)*6);}
+.mmRow.book{align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:calc(var(--u)*3);
+  border:1px solid color-mix(in srgb,var(--gc) 46%, #6b4a22);
+  background:
+    repeating-linear-gradient(0deg, rgba(70,45,20,.045) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg,#f0e4c8 0%,#e4d4af 55%,#d3be93 100%);
+  box-shadow:0 calc(var(--u)*3) calc(var(--u)*9) rgba(0,0,0,.5), inset 0 0 calc(var(--u)*8) rgba(120,80,30,.2);}
+.mmRow.book:active{transform:scale(.99);}
+.mmRow .bookSpine{flex:0 0 calc(var(--u)*20);position:relative;display:block;
+  background:linear-gradient(90deg, color-mix(in srgb,var(--gc) 52%, #3a2410), color-mix(in srgb,var(--gc) 26%, #2a180a) 60%, #1e1108);
+  border-right:1px solid rgba(60,36,14,.55);}
+.mmRow .bookSpine::before{content:'';position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*8);bottom:calc(var(--u)*8);
+  background:repeating-linear-gradient(180deg, rgba(255,236,200,.78) 0 calc(var(--u)*1.2), transparent calc(var(--u)*1.2) calc(var(--u)*7.5));}
+.mmRow.book .mmIc{width:calc(var(--u)*36);height:calc(var(--u)*36);margin:calc(var(--u)*8) calc(var(--u)*2) 0 calc(var(--u)*7);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:calc(var(--u)*4);
+  background:radial-gradient(72% 72% at 50% 36%, rgba(255,255,255,.6), color-mix(in srgb,var(--gc) 22%, transparent) 74%);
+  border:1px solid color-mix(in srgb,var(--gc) 42%, #6b4a22);box-shadow:inset 0 0 calc(var(--u)*5) rgba(90,60,20,.25);}
+.mmRow.book .mmIc svg{width:72%;height:72%;}
+.mmRow.book .mmInfo{flex:1;min-width:0;display:block;padding:calc(var(--u)*7) calc(var(--u)*4) calc(var(--u)*7) calc(var(--u)*6);}
+.mmRow.book .mmNm{font-family:var(--serif);font-weight:700;font-size:calc(var(--u)*13);color:#26170a;display:flex;align-items:center;gap:calc(var(--u)*4);white-space:nowrap;overflow:hidden;}
+.mmRow.book .mmLv{flex:0 0 auto;font-family:var(--ui);font-size:calc(var(--u)*8.2);font-weight:800;color:#2a1604;background:linear-gradient(180deg,#ffe9a8,#e6b450);padding:calc(var(--u)*.6) calc(var(--u)*4);border-radius:calc(var(--u)*3);line-height:1.35;}
+.mmRow.book .mmTag{flex:0 0 auto;font-family:var(--serif);font-size:calc(var(--u)*8);font-weight:800;letter-spacing:calc(var(--u)*.4);color:#f8e6c2;background:linear-gradient(160deg,#a8232f,#6a0f1a);border:1px solid rgba(255,214,170,.5);border-radius:calc(var(--u)*2.5);padding:calc(var(--u)*.6) calc(var(--u)*4.4);line-height:1.35;}
+.mmRow.book .mmSub{display:block;font-size:calc(var(--u)*8.6);color:rgba(70,46,20,.74);margin-top:calc(var(--u)*1.5);}
+.mmRow.book .mmSub b{color:color-mix(in srgb,var(--gc) 68%, #2a1708);font-weight:800;}
+.mmRow.book .mmDesc{display:block;font-size:calc(var(--u)*9.2);line-height:1.5;color:rgba(40,26,12,.84);margin-top:calc(var(--u)*2.5);}
+.mmRow.book .mmDesc b{color:color-mix(in srgb,var(--gc) 64%, #2a1708);font-weight:800;}
+.mmRow.book .mmAr{flex:0 0 auto;align-self:center;font-size:calc(var(--u)*15);color:rgba(70,46,20,.5);padding-right:calc(var(--u)*4);}
+
+/* ---------- 상세 카드 · 비급 교체 ---------- */
+.mCard.wuCard{border-radius:calc(var(--u)*6);border:1px solid color-mix(in srgb,var(--gc) 52%, rgba(243,201,107,.6));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 12%,rgba(36,20,11,.985)),rgba(13,8,5,.995) 48%);
+  box-shadow:0 -calc(var(--u)*10) calc(var(--u)*40) rgba(0,0,0,.72), 0 0 calc(var(--u)*22) color-mix(in srgb,var(--gc) 22%, transparent);}
+.mMat{display:flex;align-items:center;gap:calc(var(--u)*5);margin-top:calc(var(--u)*8);padding:calc(var(--u)*5) calc(var(--u)*8);border-radius:calc(var(--u)*4);
+  border:1px solid rgba(243,201,107,.26);background:linear-gradient(90deg,rgba(70,42,18,.55),rgba(18,11,7,.72));font-size:calc(var(--u)*9);color:rgba(236,220,190,.62);}
+.mMat span{flex:0 0 auto;font-family:var(--serif);font-size:calc(var(--u)*9.4);letter-spacing:calc(var(--u)*.8);color:#f3c96b;}
+.mMat b{flex:1;min-width:0;color:#f8e8c4;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mMat em{flex:0 0 auto;font-style:normal;font-size:calc(var(--u)*8);color:var(--gc);}
+.swapRow .swapBtn{border-radius:calc(var(--u)*3);border:1px solid color-mix(in srgb,var(--gc) 46%, #6b4a22);
+  background:linear-gradient(180deg,#f0e4c8,#d9c69c);}
+.swapRow .swapBtn .swT b{color:#26170a;}
+.swapRow .swapBtn .swT i{color:rgba(70,46,20,.7);}
+
+/* ---------- PC/넓은 화면 (≥900px): 보관함 격자 | 캐릭터 | 능력치 3단 ---------- */
+@media (min-width:900px){
+  #bag{position:fixed;inset:0;z-index:300;--u:1px;}
+  #bag .bagSheet{max-width:1440px;margin:0 auto;width:100%;}
+  #bag .bagHead{padding:18px 28px 8px;}
+  #bag .bagTabs{padding:0 28px 10px;max-width:720px;}
+  #bag .bagBody{padding:6px 28px 26px;overflow-y:auto;}
+  #bag .bagBody.gearMode{display:grid;grid-template-columns:minmax(250px,.95fr) minmax(380px,1.35fr) minmax(230px,.85fr);grid-template-areas:"inv doll stats";gap:20px;align-items:start;}
+  #bag .bagBody.gearMode > .wuInv{grid-area:inv;order:0;}
+  #bag .bagBody.gearMode > .wuDoll{grid-area:doll;order:0;position:sticky;top:0;}
+  #bag .bagBody.gearMode > .wuStats{grid-area:stats;order:0;margin-top:0;position:sticky;top:0;}
+  #bag .bagBody.manMode .wuMan{max-width:820px;margin:0 auto;}
+  .wuStats{padding:14px 14px 12px;}
+  .stHead{display:flex;margin-bottom:10px;}
+  .stRows{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .stRow{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(236,220,190,.8);}
+  .stLb{flex:0 0 72px;}
+  .stBar{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(243,201,107,.22);overflow:hidden;}
+  .stBar i{display:block;height:100%;background:linear-gradient(90deg,#a8802f,#f3c96b 60%,#fff0c2);border-radius:4px;}
+  .stRow b{flex:0 0 64px;text-align:right;color:#ffe2a6;font-size:11.5px;}
+  .stFoot{display:block;margin-top:14px;border-top:1px solid rgba(243,201,107,.2);padding-top:10px;}
+  .stFootT{font-family:var(--serif);font-size:12px;color:#f6d68c;letter-spacing:1px;margin-bottom:6px;display:flex;justify-content:space-between;}
+  .stFootT em{font-style:normal;font-size:9px;color:rgba(236,220,190,.45);}
+  .stEq{display:flex;align-items:baseline;gap:6px;padding:5px 6px;border-radius:4px;font-size:10.5px;color:rgba(236,220,190,.72);border-left:3px solid var(--gc,#6b5a44);background:rgba(0,0,0,.22);margin-bottom:4px;}
+  .stEq span{flex:0 0 34px;color:rgba(236,220,190,.5);font-size:10px;}
+  .stEq b{flex:1;min-width:0;color:#f8ecd4;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .stEq em{font-style:normal;font-size:9px;color:var(--gc);}
+  .stEq.empty b{color:rgba(236,220,190,.35);font-weight:400;}
+  .stEq.bad b{color:#ff9a90;}
+  .stAura{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10.5px;color:rgba(236,220,190,.65);}
+  .stAura b{margin-right:10px;color:#ffe2a6;}
+  .stCompact{display:none;}
+  .icGrid{grid-template-columns:repeat(5,1fr);}
+}
+/* ============================================================
+   v0.4.0-alpha — 강화 +15 · 강화석 5등급(50개 합성) · +10~+15 초화려 진화 · 만물상(테스트 모드)
+   ============================================================ */
+/* 타이틀 보관함 버튼 한자 표식 */
+.btn .bagI{font-family:var(--serif);font-size:calc(var(--u)*9.8);opacity:.8;letter-spacing:calc(var(--u)*.6);margin-right:calc(var(--u)*3);}
+
+/* ---------- +10 ~ +15 전용 색·빛·오라 (아이콘 · 슬롯 · 상세 카드) ---------- */
+.t10,.t11,.t12,.t13,.t14,.t15{overflow:hidden;}
+.t10::before,.t11::before,.t12::before,.t13::before,.t14::before,.t15::before{opacity:.8;}
+/* +10 청금빛 발광 + 회전 광륜 */
+.t10{box-shadow:0 0 0 1px #9fe8ff, 0 0 0 2.6px rgba(36,84,150,.9), 0 0 0 3.6px #7fd8ff, 0 0 calc(var(--u)*14) rgba(90,200,255,.85), inset 0 0 calc(var(--u)*10) rgba(120,220,255,.32);}
+.t10::before{content:'';position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none;z-index:1;border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 58%, rgba(140,226,255,.9) 76%, rgba(255,240,170,.95) 84%, transparent 93%);
+  -webkit-mask:radial-gradient(closest-side, transparent 68%, #000 70% 78%, transparent 82%);mask:radial-gradient(closest-side, transparent 68%, #000 70% 78%, transparent 82%);
+  animation:enSpin 2.6s linear infinite;}
+/* +11 자수정 보라 광채 + 상승 불티 */
+.t11{box-shadow:0 0 0 1px #e0c0ff, 0 0 0 2.6px rgba(90,40,150,.9), 0 0 0 3.6px #c07bff, 0 0 calc(var(--u)*14) rgba(192,123,255,.85), inset 0 0 calc(var(--u)*10) rgba(220,180,255,.32);}
+.t11::before{content:'';position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none;z-index:1;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 8%, rgba(255,230,255,.95) 0 2px, transparent 4px),
+    radial-gradient(circle at 78% 26%, rgba(214,160,255,.95) 0 1.6px, transparent 3.4px),
+    radial-gradient(circle at 22% 30%, rgba(255,214,250,.9) 0 1.4px, transparent 3px),
+    conic-gradient(from 0deg, transparent 0 60%, rgba(200,130,255,.85) 78%, rgba(255,220,255,.95) 85%, transparent 93%);
+  -webkit-mask:radial-gradient(closest-side, transparent 66%, #000 68% 79%, transparent 83%);mask:radial-gradient(closest-side, transparent 66%, #000 68% 79%, transparent 83%);
+  animation:enSpin 2.2s linear infinite;}
+/* +12 황금 용오라 + 이중 진법 링 */
+.t12{box-shadow:0 0 0 1px #fff0b8, 0 0 0 2.6px rgba(150,90,18,.92), 0 0 0 3.6px #ffd257, 0 0 calc(var(--u)*15) rgba(255,200,80,.9), inset 0 0 calc(var(--u)*10) rgba(255,220,130,.34);}
+.t12::before{content:'';position:absolute;left:50%;top:50%;width:200%;height:200%;margin:-100% 0 0 -100%;pointer-events:none;z-index:1;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 6%, #fff6c8 0 2.2px, transparent 4.4px),
+    conic-gradient(from 0deg, transparent 0 44%, rgba(255,214,110,.9) 54%, rgba(255,255,255,.95) 60%, rgba(255,214,110,.9) 66%, transparent 76%, rgba(255,190,80,.85) 88%, transparent 96%);
+  -webkit-mask:radial-gradient(closest-side, transparent 56%, #000 58% 63%, transparent 65%, transparent 72%, #000 74% 80%, transparent 82%);
+  mask:radial-gradient(closest-side, transparent 56%, #000 58% 63%, transparent 65%, transparent 72%, #000 74% 80%, transparent 82%);
+  animation:enSpin 3s linear infinite;}
+/* +13 진홍·황금 화염 폭풍 + 번개 스파크 */
+.t13{box-shadow:0 0 0 1px #ffd0a0, 0 0 0 2.6px rgba(140,26,18,.95), 0 0 0 3.6px #ff5a45, 0 0 calc(var(--u)*16) rgba(255,90,69,.9), 0 0 calc(var(--u)*8) rgba(255,216,74,.75), inset 0 0 calc(var(--u)*10) rgba(255,140,90,.34);}
+.t13::before{content:'';position:absolute;left:50%;top:50%;width:210%;height:210%;margin:-105% 0 0 -105%;pointer-events:none;z-index:1;border-radius:50%;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255,246,190,.85) 0 2deg, transparent 2deg 26deg),
+    conic-gradient(from 0deg, transparent 0 10%, rgba(255,90,69,.85) 22%, transparent 34%, rgba(255,216,74,.9) 48%, transparent 60%, rgba(255,90,69,.85) 74%, transparent 86%, rgba(255,216,74,.9) 96%);
+  -webkit-mask:radial-gradient(closest-side, transparent 64%, #000 66% 80%, transparent 84%);mask:radial-gradient(closest-side, transparent 64%, #000 66% 80%, transparent 84%);
+  animation:enSpin 1.9s linear infinite;}
+/* +14 천백 신광 + 별빛 궤도 + 펄스 광파 */
+.t14{box-shadow:0 0 0 1px #ffffff, 0 0 0 2.6px rgba(180,190,220,.95), 0 0 0 3.8px #ffffff, 0 0 calc(var(--u)*18) rgba(235,245,255,.95), 0 0 calc(var(--u)*9) rgba(170,210,255,.8), inset 0 0 calc(var(--u)*10) rgba(255,255,255,.4);
+  animation:enPulse14 1.8s ease-in-out infinite;}
+@keyframes enPulse14{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.t14::before{content:'';position:absolute;left:50%;top:50%;width:220%;height:220%;margin:-110% 0 0 -110%;pointer-events:none;z-index:1;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 5%, #fff 0 2.4px, transparent 4.8px),
+    radial-gradient(circle at 84% 44%, #eaf6ff 0 2px, transparent 4px),
+    radial-gradient(circle at 16% 60%, #fff 0 1.8px, transparent 3.8px),
+    radial-gradient(circle at 62% 92%, #dff0ff 0 1.6px, transparent 3.4px),
+    conic-gradient(from 0deg, transparent 0 30%, rgba(255,255,255,.95) 46%, transparent 60%, rgba(210,230,255,.9) 78%, transparent 92%);
+  -webkit-mask:radial-gradient(closest-side, transparent 62%, #000 64% 82%, transparent 86%);mask:radial-gradient(closest-side, transparent 62%, #000 64% 82%, transparent 86%);
+  animation:enSpin 2.4s linear infinite;}
+/* +15 초신성 진홍·황금·오색 무지개 빛기둥 + 룬 진법 회전 + 만개 불꽃 파티클 */
+.t15{box-shadow:0 0 0 1px #fff, 0 0 0 2.6px rgba(255,90,69,.95), 0 0 0 3.8px #ffd84a, 0 0 0 5px rgba(126,249,255,.8), 0 0 calc(var(--u)*20) rgba(255,120,90,.95), 0 0 calc(var(--u)*12) rgba(255,216,74,.9), inset 0 0 calc(var(--u)*12) rgba(255,220,150,.45);
+  animation:enPulse14 1.4s ease-in-out infinite;}
+.t15::before{content:'';position:absolute;left:50%;top:50%;width:230%;height:230%;margin:-115% 0 0 -115%;pointer-events:none;z-index:1;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 4%, #fff 0 2.6px, transparent 5px),
+    radial-gradient(circle at 86% 40%, #ffe9a8 0 2px, transparent 4px),
+    radial-gradient(circle at 14% 56%, #aef6ff 0 2px, transparent 4px),
+    radial-gradient(circle at 58% 94%, #ffc0ee 0 1.8px, transparent 3.8px),
+    conic-gradient(from 0deg, #ff4a4a, #ff9a2e, #ffd84a, #7effb5, #7ef9ff, #7fa0ff, #c07bff, #ff4a4a);
+  -webkit-mask:radial-gradient(closest-side, transparent 60%, #000 62% 84%, transparent 88%);mask:radial-gradient(closest-side, transparent 60%, #000 62% 84%, transparent 88%);
+  animation:enSpin 1.6s linear infinite;}
+.t10,.t11,.t12,.t13,.t14,.t15{overflow:hidden;}
+
+/* ---------- 중앙 캐릭터 +10~+15 진화 ---------- */
+.pdPillar,.pdRuneRing2,.pdStars,.pdLightning{position:absolute;pointer-events:none;opacity:0;}
+.pdRuneRing2{left:50%;top:47%;width:calc(var(--u)*278);height:calc(var(--u)*278);transform:translate(-50%,-50%);border-radius:50%;z-index:1;
+  background:conic-gradient(from 0deg, transparent 0 64%, rgba(255,214,110,.95) 80%, rgba(255,255,255,.95) 86%, transparent 94%);
+  -webkit-mask:radial-gradient(closest-side, transparent 74%, #000 76% 79%, transparent 81%);mask:radial-gradient(closest-side, transparent 74%, #000 76% 79%, transparent 81%);}
+.pdPillar{left:50%;top:50%;width:calc(var(--u)*220);height:calc(var(--u)*310);transform:translate(-50%,-50%);z-index:0;mix-blend-mode:screen;filter:blur(calc(var(--u)*6));
+  background:linear-gradient(90deg, rgba(255,80,80,0), rgba(255,80,80,.55) 12%, rgba(255,190,70,.6) 28%, rgba(255,244,130,.62) 44%, rgba(110,255,180,.58) 57%, rgba(90,170,255,.58) 71%, rgba(190,110,255,.58) 86%, rgba(190,110,255,0));
+  -webkit-mask:linear-gradient(180deg, transparent 0%, #000 18% 72%, transparent 100%);mask:linear-gradient(180deg, transparent 0%, #000 18% 72%, transparent 100%);
+  animation:pillarPulse 1.8s ease-in-out infinite;}
+@keyframes pillarPulse{0%,100%{opacity:.72;transform:translate(-50%,-50%) scaleX(.94)}50%{opacity:1;transform:translate(-50%,-50%) scaleX(1.06)}}
+.pdStars{left:50%;top:47%;width:calc(var(--u)*250);height:calc(var(--u)*250);transform:translate(-50%,-50%);border-radius:50%;z-index:4;
+  background:
+    radial-gradient(circle at 50% 2%, #fff 0 2px, transparent 4px),
+    radial-gradient(circle at 88% 36%, #eaf6ff 0 1.6px, transparent 3.4px),
+    radial-gradient(circle at 12% 40%, #fff 0 1.6px, transparent 3.4px),
+    radial-gradient(circle at 72% 86%, #dff0ff 0 1.4px, transparent 3px),
+    radial-gradient(circle at 28% 88%, #fff 0 1.4px, transparent 3px);
+  filter:drop-shadow(0 0 calc(var(--u)*4) #fff);}
+.pdLightning{left:50%;top:47%;width:calc(var(--u)*188);height:calc(var(--u)*250);transform:translate(-50%,-50%);z-index:4;
+  background:linear-gradient(105deg, transparent 44%, rgba(255,246,190,.95) 47%, transparent 49%, transparent 52%, rgba(255,220,120,.9) 55%, transparent 58%);
+  filter:drop-shadow(0 0 calc(var(--u)*6) #ffd84a);mix-blend-mode:screen;}
+@keyframes pdFlicker{0%,100%{opacity:.15}25%{opacity:1}50%{opacity:.3}75%{opacity:.95}}
+
+.pdRoom.enT10 .pdStorm{opacity:.85;animation:pdSpinFast 4.2s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*6) #7fd8ff);
+  background:conic-gradient(from 0deg, transparent 0 14%, rgba(120,220,255,.6) 26%, transparent 38%, rgba(255,244,170,.65) 52%, transparent 64%, rgba(120,220,255,.55) 78%, transparent 90%);}
+.pdRoom.enT10 .pdRuneRing{opacity:1;animation:pdSpinFast 2.8s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*6) #7fd8ff);}
+.pdRoom.enT11 .pdStorm{opacity:.9;animation:pdSpinFast 3.6s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*6) #c07bff);
+  background:conic-gradient(from 0deg, transparent 0 12%, rgba(192,123,255,.62) 24%, transparent 36%, rgba(255,180,255,.58) 50%, transparent 62%, rgba(150,80,255,.58) 76%, transparent 88%);}
+.pdRoom.enT11 .pdRuneRing{opacity:1;animation:pdSpinFast 2.4s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*7) #c07bff);}
+.pdRoom.enT11 .pdEmbers{opacity:1;animation:pdEmber 1.5s ease-in-out infinite;filter:drop-shadow(0 0 calc(var(--u)*4) #e0b0ff);}
+.pdRoom.enT12 .pdStorm{opacity:.92;animation:pdSpinFast 3.4s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*7) #ffd257);
+  background:conic-gradient(from 0deg, transparent 0 10%, rgba(255,216,74,.65) 22%, transparent 34%, rgba(255,170,60,.6) 48%, transparent 60%, rgba(255,236,150,.62) 74%, transparent 86%, rgba(255,190,80,.6) 96%);}
+.pdRoom.enT12 .pdRuneRing,.pdRoom.enT12 .pdRuneRing2{opacity:1;animation:pdSpinFast 3s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*7) #ffd257);}
+.pdRoom.enT12 .pdRuneRing2{animation-direction:reverse;animation-duration:4.6s;}
+.pdRoom.enT12 .pdEmbers{opacity:1;animation:pdEmber 1.8s ease-in-out infinite;}
+.pdRoom.enT13 .pdStorm{opacity:.95;animation:pdSpinFast 2.4s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*8) #ff5a45);
+  background:conic-gradient(from 0deg, transparent 0 8%, rgba(255,90,69,.68) 20%, transparent 32%, rgba(255,216,74,.68) 46%, transparent 58%, rgba(255,90,69,.62) 72%, transparent 84%, rgba(255,216,74,.66) 94%);}
+.pdRoom.enT13 .pdRuneRing,.pdRoom.enT13 .pdRuneRing2{opacity:1;animation:pdSpinFast 1.9s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*8) #ff5a45);}
+.pdRoom.enT13 .pdRuneRing2{animation-direction:reverse;animation-duration:2.8s;}
+.pdRoom.enT13 .pdLightning{opacity:1;animation:pdFlicker .9s steps(2) infinite;}
+.pdRoom.enT13 .pdEmbers{opacity:1;animation:pdEmber 1.2s ease-in-out infinite;filter:drop-shadow(0 0 calc(var(--u)*4) #ffb060);}
+.pdRoom.enT14 .pdStorm{opacity:.95;animation:pdSpinFast 3s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*9) #ffffff);
+  background:conic-gradient(from 0deg, transparent 0 10%, rgba(255,255,255,.78) 24%, transparent 36%, rgba(200,226,255,.68) 50%, transparent 62%, rgba(255,255,255,.72) 76%, transparent 88%, rgba(210,232,255,.68) 96%);}
+.pdRoom.enT14 .pdRuneRing,.pdRoom.enT14 .pdRuneRing2{opacity:1;animation:pdSpinFast 2.6s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*8) #fff);}
+.pdRoom.enT14 .pdRuneRing2{animation-direction:reverse;animation-duration:3.8s;}
+.pdRoom.enT14 .pdStars{opacity:1;animation:pdSpinFast 5.5s linear infinite;}
+.pdRoom.enT14 .pdEmbers{opacity:1;animation:pdEmber 1.6s ease-in-out infinite;filter:drop-shadow(0 0 calc(var(--u)*4) #fff);}
+.pdRoom.enT15 .pdStorm{opacity:1;animation:pdSpinFast 1.8s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*10) #ffd84a);
+  background:conic-gradient(from 0deg, rgba(255,74,74,.62) 0 8%, transparent 14%, rgba(255,154,46,.62) 22%, transparent 28%, rgba(255,216,74,.68) 36%, transparent 42%, rgba(126,255,181,.62) 50%, transparent 56%, rgba(126,249,255,.62) 64%, transparent 70%, rgba(127,160,255,.62) 78%, transparent 84%, rgba(192,123,255,.62) 92%, transparent 98%);}
+.pdRoom.enT15 .pdRuneRing,.pdRoom.enT15 .pdRuneRing2{opacity:1;animation:pdSpinFast 1.5s linear infinite;filter:drop-shadow(0 0 calc(var(--u)*9) #ffd84a);}
+.pdRoom.enT15 .pdRuneRing2{animation-direction:reverse;animation-duration:2.2s;}
+.pdRoom.enT15 .pdPillar{opacity:1;}
+.pdRoom.enT15 .pdStars{opacity:1;animation:pdSpinFast 3.6s linear infinite;}
+.pdRoom.enT15 .pdLightning{opacity:1;animation:pdFlicker .6s steps(2) infinite;}
+.pdRoom.enT15 .pdEmbers{opacity:1;animation:pdEmber .9s ease-in-out infinite;filter:drop-shadow(0 0 calc(var(--u)*5) #ffd84a);}
+.pdRoom.enT15{border-color:#fff0c0;box-shadow:inset 0 0 calc(var(--u)*28) rgba(0,0,0,.6), 0 0 0 calc(var(--u)*2) rgba(255,90,69,.9), 0 0 0 calc(var(--u)*4) rgba(255,216,74,.85), 0 0 calc(var(--u)*22) rgba(255,200,90,.8);}
+.pdRoom.enT14{border-color:#ffffff;box-shadow:inset 0 0 calc(var(--u)*28) rgba(0,0,0,.62), 0 0 0 calc(var(--u)*2) rgba(200,216,240,.9), 0 0 calc(var(--u)*20) rgba(235,245,255,.7);}
+.pdRoom.enT13{border-color:#ffd0a0;box-shadow:inset 0 0 calc(var(--u)*28) rgba(0,0,0,.64), 0 0 0 calc(var(--u)*2) rgba(150,30,20,.9), 0 0 calc(var(--u)*18) rgba(255,90,69,.65);}
+.pdRoom.enT12{border-color:#ffe9a8;box-shadow:inset 0 0 calc(var(--u)*28) rgba(0,0,0,.64), 0 0 0 calc(var(--u)*2) rgba(168,90,20,.88), 0 0 calc(var(--u)*18) rgba(255,200,90,.62);}
+
+/* ---------- 강화석 5등급 패널 ---------- */
+.stoneBox{margin-top:calc(var(--u)*9);padding:calc(var(--u)*7) calc(var(--u)*8);border-radius:calc(var(--u)*5);border:1px solid rgba(243,201,107,.28);
+  background:linear-gradient(180deg,rgba(46,27,14,.72),rgba(16,10,6,.85));}
+.stBHead{display:flex;align-items:center;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*5);}
+.stBTitle{font-family:var(--serif);font-size:calc(var(--u)*12.4);letter-spacing:calc(var(--u)*1.2);color:#f6d68c;}
+.stBHead em{margin-left:auto;font-style:normal;font-size:calc(var(--u)*8.2);color:rgba(236,220,190,.5);white-space:nowrap;}
+.stoneRows{display:flex;flex-direction:column;gap:calc(var(--u)*4);}
+.stoneRow{display:flex;align-items:center;gap:calc(var(--u)*5);padding:calc(var(--u)*4) calc(var(--u)*5);border-radius:calc(var(--u)*4);
+  border:1px solid color-mix(in srgb,var(--sc) 34%, transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 12%,rgba(12,8,5,.9)),rgba(12,8,5,.86) 70%);}
+.stoneGem{flex:0 0 auto;width:calc(var(--u)*14);height:calc(var(--u)*14);transform:rotate(45deg);border-radius:calc(var(--u)*2);
+  background:linear-gradient(135deg,#fff 0 14%,var(--sc) 44%,var(--sg) 100%);box-shadow:0 0 calc(var(--u)*8) var(--sc);border:1px solid rgba(255,255,255,.4);}
+.stoneNm{flex:0 0 auto;font-family:var(--serif);font-size:calc(var(--u)*10.4);color:#f6ecd6;white-space:nowrap;}
+.stoneCnt{flex:0 0 auto;font-size:calc(var(--u)*11.6);font-weight:800;color:#ffe2a6;margin-left:calc(var(--u)*2);min-width:calc(var(--u)*30);}
+.stoneAct{margin-left:auto;display:flex;gap:calc(var(--u)*3);flex:0 1 auto;}
+.stoneBtn{min-height:calc(var(--u)*24);padding:0 calc(var(--u)*6);border-radius:calc(var(--u)*3);font-size:calc(var(--u)*8.6);white-space:nowrap;
+  color:#ffe9bc;border:1px solid rgba(243,201,107,.42);background:linear-gradient(180deg,rgba(70,42,18,.9),rgba(22,13,7,.95));}
+.stoneBtn.max{color:#201405;background:linear-gradient(180deg,#ffeab4,#e6b450);border-color:#ffe9b0;font-weight:800;}
+.stoneBtn:disabled{opacity:.35;}
+.stoneMax{margin-left:auto;font-size:calc(var(--u)*8.2);color:rgba(255,216,74,.7);}
+
+/* ---------- 상세 카드 강화 확률 표기 ---------- */
+.mEnBox{display:flex;flex-direction:column;gap:calc(var(--u)*2);}
+.mEnLine{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*6);}
+.mEnLine span{font-size:calc(var(--u)*10.4);color:rgba(236,220,190,.8);}
+.mEnLine span b{font-size:calc(var(--u)*13);color:#ffe2a6;}
+.mChance{font-style:normal;font-family:var(--ui);font-size:calc(var(--u)*12);font-weight:800;padding:calc(var(--u)*1.5) calc(var(--u)*6);border-radius:calc(var(--u)*10);}
+.mChance.good{color:#062018;background:linear-gradient(180deg,#b6ffe2,#37d99f);}
+.mChance.mid{color:#201405;background:linear-gradient(180deg,#ffeab4,#f0c066);}
+.mChance.low{color:#ffd7d0;background:rgba(140,26,18,.72);border:1px solid rgba(255,120,110,.5);}
+.mEnReq{font-size:calc(var(--u)*9.4);color:rgba(236,220,190,.72);}
+.mEnReq b{color:#f8ecd4;}
+.mEnReq b.lack{color:#ff8f8f;}
+.lackTag{font-style:normal;color:#ff7a7a;font-size:calc(var(--u)*8.4);border:1px solid rgba(255,110,110,.5);border-radius:calc(var(--u)*3);padding:0 calc(var(--u)*3);}
+.mEnBox.maxed .mEnLine span b{color:#7dffb0;}
+
+/* ---------- 강화 성공/실패 연출 ---------- */
+.enhFx{position:absolute;inset:0;z-index:90;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.enhFx .efFlash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%, rgba(255,240,190,.95), rgba(255,200,90,.35) 34%, transparent 70%);animation:efFlash .9s ease-out forwards;}
+.enhFx.fail .efFlash{background:radial-gradient(circle at 50% 46%, rgba(150,150,160,.45), rgba(90,90,100,.2) 40%, transparent 72%);}
+@keyframes efFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.enhFx .efBurst{position:absolute;left:50%;top:46%;width:calc(var(--u)*120);height:calc(var(--u)*120);margin:calc(var(--u)*-60) 0 0 calc(var(--u)*-60);border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 6%, rgba(255,230,140,.95) 8%, transparent 12%, rgba(255,230,140,.95) 16%, transparent 20%, rgba(255,255,255,.95) 24%, transparent 28%, rgba(255,230,140,.95) 34%, transparent 38%, rgba(255,255,255,.9) 44%, transparent 48%, rgba(255,230,140,.95) 56%, transparent 60%, rgba(255,255,255,.9) 66%, transparent 70%, rgba(255,230,140,.95) 80%, transparent 84%, rgba(255,255,255,.9) 92%, transparent 96%);
+  -webkit-mask:radial-gradient(closest-side, transparent 30%, #000 36% 70%, transparent 76%);mask:radial-gradient(closest-side, transparent 30%, #000 36% 70%, transparent 76%);
+  animation:efBurst .95s ease-out forwards;}
+@keyframes efBurst{0%{transform:scale(.3) rotate(0);opacity:0}18%{opacity:1}100%{transform:scale(2.4) rotate(70deg);opacity:0}}
+.enhFx.fail .efBurst{background:radial-gradient(closest-side, rgba(140,140,150,.5), transparent 72%);-webkit-mask:none;mask:none;animation:efSmoke 1.1s ease-out forwards;}
+@keyframes efSmoke{0%{transform:scale(.5);opacity:.6}100%{transform:scale(2.2) translateY(-30px);opacity:0}}
+.enhFx .efRing{position:absolute;left:50%;top:46%;width:calc(var(--u)*90);height:calc(var(--u)*90);margin:calc(var(--u)*-45) 0 0 calc(var(--u)*-45);border-radius:50%;border:calc(var(--u)*3) solid rgba(255,236,170,.95);
+  box-shadow:0 0 calc(var(--u)*24) rgba(255,210,110,.9);animation:efRing .85s ease-out forwards;}
+@keyframes efRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.enhFx.fail .efRing{display:none;}
+.enhFx .efTxt{position:relative;z-index:2;text-align:center;font-family:var(--serif);font-size:calc(var(--u)*24);font-weight:800;letter-spacing:calc(var(--u)*1.4);
+  color:#fff4d0;text-shadow:0 0 calc(var(--u)*14) rgba(255,190,70,.95), 0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.7);animation:efTxt 1.15s ease-out forwards;}
+.enhFx .efTxt em{display:block;margin-top:calc(var(--u)*4);font-style:normal;font-size:calc(var(--u)*11);letter-spacing:calc(var(--u)*.6);color:#ffe2a6;}
+.enhFx.fail .efTxt{font-size:calc(var(--u)*18);color:#cfd4da;text-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.75);}
+.enhFx.fail .efTxt em{color:#aab2ba;}
+@keyframes efTxt{0%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1.08)}24%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--u)*-18))}}
+
+/* ---------- 만물상 (테스트 모드) ---------- */
+.wuShop{min-width:0;max-width:820px;margin:0 auto;width:100%;}
+.shopNote{padding:calc(var(--u)*7) calc(var(--u)*9);border-radius:calc(var(--u)*4);font-size:calc(var(--u)*9.2);line-height:1.6;color:#f0dfb8;
+  border:1px solid rgba(243,201,107,.3);background:linear-gradient(180deg,rgba(70,42,18,.6),rgba(20,12,7,.8));}
+.shopNote b{color:#ffd77a;}
+.shopCards{display:flex;flex-direction:column;gap:calc(var(--u)*7);margin-top:calc(var(--u)*8);}
+.shopCard{position:relative;padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*8);border-radius:calc(var(--u)*5);border:1px solid color-mix(in srgb,var(--pc) 50%, rgba(243,201,107,.35));
+  background:radial-gradient(80% 70% at 0% 0%, color-mix(in srgb,var(--pc) 16%, transparent), transparent 70%), linear-gradient(180deg,rgba(44,26,14,.9),rgba(14,9,6,.95));}
+.shopCard.owned{filter:saturate(.8);}
+.spBadge{display:inline-block;font-size:calc(var(--u)*8);font-weight:800;letter-spacing:calc(var(--u)*.3);padding:calc(var(--u)*1.5) calc(var(--u)*5);border-radius:calc(var(--u)*10);
+  color:#ffcfc4;background:rgba(120,26,20,.72);border:1px solid rgba(255,120,110,.5);}
+.spName{margin-top:calc(var(--u)*4);font-family:var(--serif);font-size:calc(var(--u)*15.4);font-weight:700;letter-spacing:calc(var(--u)*1);color:#fff0d2;}
+.spDesc{margin-top:calc(var(--u)*2);font-size:calc(var(--u)*9);color:rgba(236,220,190,.66);}
+.spReward{margin-top:calc(var(--u)*5);display:flex;gap:calc(var(--u)*5);font-size:calc(var(--u)*9);color:rgba(236,220,190,.72);}
+.spReward span{flex:0 0 auto;color:var(--pc);font-family:var(--serif);}
+.spReward b{font-weight:600;color:#f8ecd4;}
+.spBtn{margin-top:calc(var(--u)*7);width:100%;min-height:calc(var(--u)*36);border-radius:calc(var(--u)*4);font-family:var(--serif);font-size:calc(var(--u)*12);letter-spacing:calc(var(--u)*.8);
+  color:#241405;background:linear-gradient(180deg,#ffeab4,#f0c066 52%,#c8943a);border:1px solid #ffe9b0;font-weight:800;}
+.spBtn:disabled{opacity:.45;}
+.codeBox{margin-top:calc(var(--u)*9);padding:calc(var(--u)*8) calc(var(--u)*9);border-radius:calc(var(--u)*5);border:1px solid rgba(243,201,107,.34);background:linear-gradient(180deg,rgba(44,26,14,.72),rgba(15,9,6,.88));}
+.cbHead{display:flex;align-items:center;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*5);}
+.cbTitle{font-family:var(--serif);font-size:calc(var(--u)*12.4);color:#f6d68c;letter-spacing:calc(var(--u)*1);}
+.cbHead em{margin-left:auto;font-style:normal;font-size:calc(var(--u)*8.2);color:rgba(236,220,190,.5);}
+.cbRow{display:flex;gap:calc(var(--u)*5);}
+.cbInput{flex:1;min-width:0;height:calc(var(--u)*36);padding:0 calc(var(--u)*9);border-radius:calc(var(--u)*4);font-family:var(--ui);font-size:calc(var(--u)*12);letter-spacing:calc(var(--u)*1);
+  color:#fff2d8;background:rgba(6,4,3,.8);border:1px solid rgba(243,201,107,.4);outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation;pointer-events:auto;}
+.cbInput::placeholder{color:rgba(236,220,190,.35);}
+.cbBtn{flex:0 0 auto;padding:0 calc(var(--u)*14);border-radius:calc(var(--u)*4);font-family:var(--serif);font-size:calc(var(--u)*12.4);font-weight:800;color:#241405;
+  background:linear-gradient(180deg,#ffeab4,#f0c066 52%,#c8943a);border:1px solid #ffe9b0;}
+.cbHint{margin-top:calc(var(--u)*5);font-size:calc(var(--u)*8.6);color:rgba(236,220,190,.56);line-height:1.5;}
+.cbHint b{color:#7dffb0;}
+.rateAcc{margin-top:calc(var(--u)*9);border-radius:calc(var(--u)*5);border:1px solid rgba(243,201,107,.3);overflow:hidden;background:linear-gradient(180deg,rgba(40,24,13,.7),rgba(13,8,5,.88));}
+.raHead{width:100%;display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*7) calc(var(--u)*9);text-align:left;}
+.raTitle{flex:1;font-family:var(--serif);font-size:calc(var(--u)*12.2);color:#f6d68c;letter-spacing:calc(var(--u)*.8);}
+.raAr{font-style:normal;color:#f3c96b;transition:transform .2s;}
+.rateAcc.open .raAr{transform:rotate(180deg);}
+.raBody{display:none;padding:0 calc(var(--u)*9) calc(var(--u)*8);}
+.rateAcc.open .raBody{display:block;}
+.raRows{display:flex;flex-direction:column;gap:calc(var(--u)*3);}
+.raRow{display:flex;align-items:center;gap:calc(var(--u)*5);font-size:calc(var(--u)*9);color:rgba(236,220,190,.78);}
+.raRow.hi{color:#ffe2a6;}
+.raRow.hi2{color:#ffb08a;}
+.raLv{flex:0 0 calc(var(--u)*24);font-family:var(--serif);font-weight:700;color:#ffe9bc;}
+.raBar{flex:1;height:calc(var(--u)*6);border-radius:calc(var(--u)*3);background:rgba(0,0,0,.45);overflow:hidden;border:1px solid rgba(243,201,107,.16);}
+.raBar i{display:block;height:100%;border-radius:calc(var(--u)*3);background:linear-gradient(90deg,#a8802f,#f3c96b 60%,#fff0c2);}
+.raRow.hi .raBar i{background:linear-gradient(90deg,#b05a1e,#ff9a4a 55%,#ffe9a8);}
+.raRow.hi2 .raBar i{background:linear-gradient(90deg,#8a1f1f,#ff5a45 50%,#ffd84a);}
+.raPc{flex:0 0 calc(var(--u)*32);text-align:right;font-weight:800;}
+.raSt{flex:0 0 calc(var(--u)*48);text-align:right;font-size:calc(var(--u)*8.2);white-space:nowrap;}
+.raNote{margin-top:calc(var(--u)*6);font-size:calc(var(--u)*8.4);line-height:1.55;color:rgba(236,220,190,.6);}
+.raNote b{color:#ffd77a;}
+/* ---------- v0.4.0 fix: 빛기둥은 +15에서만 · 가방 스크롤/하단 바 고정 ---------- */
+.pdPillar{animation:none;}
+.pdRoom.enT15 .pdPillar{opacity:1;animation:pillarPulse 1.8s ease-in-out infinite;}
+#bag .bagBody > *{flex-shrink:0;}
+#bag .bagBody.gearMode > *{flex-shrink:0;}
+.ovArmor .arGlow{opacity:.5;}
+.ovArmor .arMirror{width:calc(var(--u)*26);height:calc(var(--u)*26);}
 </style>
 </head>
 <body>
@@ -1375,6 +2063,11 @@ const Art = (() => {
     hero_mage: 'assets/hero_mage.png',
     hero_archer: 'assets/hero_archer.png',
     hero_summon: 'assets/hero_summon.png',
+    /* v0.4.0 — 여성 무인 4종 (女 검사·법사·궁사·소환사) */
+    hero_sword_f: 'assets/hero_sword_f.png',
+    hero_mage_f: 'assets/hero_mage_f.png',
+    hero_archer_f: 'assets/hero_archer_f.png',
+    hero_summon_f: 'assets/hero_summon_f.png',
     mob_wolf: 'assets/mob_wolf.png',
     mob_bandit: 'assets/mob_bandit.png',
     mob_archer: 'assets/mob_archer.png',
@@ -2033,8 +2726,16 @@ const Art = (() => {
     spriteCache.set(key, cv);
     return cv;
   }
-  function heroSprite(cls) {
-    const im = img('hero_' + cls);
+  /* v0.4.0 — 남/여 8인 체제: 'm' → hero_<cls>.png · 'f' → hero_<cls>_f.png */
+  function heroKey(cls, gender) { return 'hero_' + cls + (gender === 'f' ? '_f' : ''); }
+  function heroImage(cls, gender) {
+    const im = img(heroKey(cls, gender));
+    if (im) return im;
+    if (gender === 'f') return img('hero_' + cls) || null;   // 여성 컷 로딩 전·실패 시 남성 일러스트 폴백
+    return null;
+  }
+  function heroSprite(cls, gender) {
+    const im = heroImage(cls, gender);
     if (im) return im;
     const c = CLASSES[cls];
     const weapon = cls === 'sword' ? 'sword' : cls === 'mage' ? 'staff' : cls === 'archer' ? 'bow' : 'fan';
@@ -2553,7 +3254,7 @@ const Art = (() => {
     return `<svg viewBox="0 0 32 32" style="color:${color};filter:drop-shadow(0 0 4px ${rgba(color, .45)})">${p}</svg>`;
   }
 
-  return { setCtx, figure, titleFigure, beast, ghost, armored, soldier, heroSprite, mobSprite, bossSprite, portraitSprite, buildScene, icon, shade, rgba, lg, rg, rand: rnd,
+  return { setCtx, figure, titleFigure, beast, ghost, armored, soldier, heroSprite, heroImage, heroKey, mobSprite, bossSprite, portraitSprite, buildScene, icon, shade, rgba, lg, rg, rand: rnd,
     img, initAssets, drawCover, bgImage, portraitImage };
 })();
 
@@ -2780,19 +3481,42 @@ const GEAR_SLOTS = [
   { key: 'boots', name: '신발', hanja: '履', icon: 'boots' }
 ];
 
-/* 등급별 원작 무협풍 장비명 (무기는 직업별 매칭) */
+/* 등급별 원작 무협풍 장비명 (무기는 직업별 매칭) — v0.4.0: 직업별 재질 명칭 반영 */
 const GEAR_NAMES = {
   weapon: {
-    sword: ['무쇠검', '청풍검', '백운검', '뇌명참월검', '신의 비급 · 천검'],
-    mage: ['나무법장', '화염법장', '현화법장', '태허천화장', '신의 비급 · 천화장'],
-    archer: ['사냥활', '청강각궁', '천산신궁', '낙일신궁', '신의 비급 · 천궁'],
-    summon: ['낡은부채', '혼령부채', '음양옥부', '사신혼부', '신의 비급 · 천혼부']
+    sword: ['철검', '청풍강철검', '백운옥검', '용린금검', '천검 · 신의 비급'],
+    mage: ['목장', '화염적동장', '자수정법장', '봉황금장', '태극신장 · 신의 비급'],
+    archer: ['죽궁', '청강은궁', '비취명궁', '천풍신궁', '신궁 · 신의 비급'],
+    summon: ['지선', '혼령상아선', '자옥령선', '사신수신선', '천혼선 · 신의 비급']
   },
-  armor: ['무명베옷', '흑철갑', '현철수갑', '금강룡린갑', '신의 비급 · 천잠갑'],
-  helm: ['삼베두건', '운모관', '화령투구', '자금옥관', '신의 비급 · 천관'],
-  cloak: ['누더기망토', '야행망토', '청운망토', '혈월두루마기', '신의 비급 · 천의'],
-  ring: ['구리반지', '비취옥반지', '자단옥반지', '염왕혼반', '신의 비급 · 천환'],
-  boots: ['짚신', '질풍화', '답설운화', '축지신화', '신의 비급 · 천리화']
+  armor: ['무명베옷', '흑철갑', '현철수갑', '금강룡린갑', '천잠갑 · 신의 비급'],
+  helm: ['삼베두건', '운모관', '화령투구', '자금옥관', '천관 · 신의 비급'],
+  cloak: ['누더기망토', '야행망토', '청운망토', '혈월두루마기', '천의 · 신의 비급'],
+  ring: ['구리반지', '비취옥반지', '자단옥반지', '염왕혼반', '천환 · 신의 비급'],
+  boots: ['짚신', '질풍화', '답설운화', '축지신화', '천리화 · 신의 비급']
+};
+
+/* v0.4.0 — 직업·등급별 재질 팔레트 (상세 카드 '재질' 표시·아이콘 광택·무기 오라에 쓰인다) */
+const GEAR_MATERIAL = {
+  weapon: {
+    sword: ['무쇠 · 거친 강철', '청강 영철 · 비취 상감 · 청록 비단', '백옥 영철 · 청록 비단 · 금장', '용린 금강 · 황금 용문양', '천금 · 백옥 · 진홍 황금 폭풍'],
+    mage: ['말라붙은 목재 · 화염석 가루', '적동 주물 · 화염석 핵', '자수정 결정 · 주홍 금사', '봉황 황금 · 화염 깃털', '태극 천금 · 자수정 · 주홍 폭염'],
+    archer: ['흑단목 · 질긴 활시위', '은각 상감 · 청강 철', '비취 깃털 · 청강 은제', '천풍 은강 · 금우 비취', '천궁 · 백옥 · 진홍 황금 폭풍'],
+    summon: ['상아빛 대나무 · 명주 천', '혼령 상아 · 자옥 구슬', '자옥 · 명주 비단 · 은사', '사신수 뼈 · 금사 명주', '천혼 · 자옥 · 혼령 폭풍']
+  },
+  armor: ['무명베 · 누더기 삼베', '단련 강철 · 비취 매듭', '흑철 수갑 · 청록 비단 안감', '금강 용린 · 황금 용문양', '천잠 비단 · 천금 · 진홍 광륜'],
+  helm: ['삼베 두건 · 무광', '운모 관 · 단련 강철', '화령 투구 · 비취 상감', '자금 옥관 · 황금 용문', '천관 · 천금 · 황금 광륜'],
+  cloak: ['누더기 베 · 거친 삼베', '야행 무명 · 비취 매듭', '청운 비단 · 청록 실', '혈월 홍사 · 황금 자수', '천의 · 천금 은사 · 진홍 황금 폭풍'],
+  ring: ['구리 반지 · 무광', '비취 옥반 · 은은한 광', '자단 옥반 · 청광 보석', '염왕 혼반 · 황금 룬', '천환 · 천금 · 진홍 황금 보석'],
+  boots: ['짚신 · 거친 가죽', '질풍화 · 단련 가죽', '답설운화 · 은사 끈', '축지신화 · 황금 날개', '천리화 · 천금 · 황금 폭풍']
+};
+
+/* v0.4.0 — 직업별 무기 오라 색 (등급 0=하품은 오라 없음) */
+const GEAR_WEAPON_AURA = {
+  sword: [null, { c1: '#a8ffe0', c2: '#2fbf95' }, { c1: '#9ed4ff', c2: '#2f7dff' }, { c1: '#ffe08a', c2: '#e0a020' }, { c1: '#ff8a6a', c2: '#ffd84a' }],
+  mage: [null, { c1: '#ffc07a', c2: '#e86a1e' }, { c1: '#d9b0ff', c2: '#8a4bff' }, { c1: '#ffe9a0', c2: '#ff9a2e' }, { c1: '#ff8a6a', c2: '#ffd84a' }],
+  archer: [null, { c1: '#eef6ff', c2: '#93b4cc' }, { c1: '#a8fff0', c2: '#2fb8a8' }, { c1: '#c8f0ff', c2: '#4a9aff' }, { c1: '#ff8a6a', c2: '#ffd84a' }],
+  summon: [null, { c1: '#f6e8c8', c2: '#b89a60' }, { c1: '#dcb0ff', c2: '#8a3bff' }, { c1: '#ffc0ee', c2: '#c04bff' }, { c1: '#ff8a6a', c2: '#ffd84a' }]
 };
 
 /* 기본 스탯(하품 · 강화 +0 기준, %) — 슬롯별 주 스탯이 다르다 */
@@ -2806,9 +3530,23 @@ const GEAR_BASE = {
 };
 const GEAR_STAT_LABEL = { atk: '공격력', hp: '생명력', crit: '치명타 확률', spd: '이동 속도' };
 const GEAR_STAT_W = { atk: 12, hp: 9, crit: 38, spd: 8 };
-const GEAR_MAX_EN = 12;
+const GEAR_MAX_EN = 15;         // v0.4.0 — 최종 강화 상한 +15
 const GEAR_EN_STEP = 0.08;      // 강화 +1당 스탯 +8%
 const GEAR_MANUAL_SLOTS = 4;
+
+/* v0.4.0 — 강화석 5등급 · 50개 합성 → 상위 1개 · 강화 성공 확률 곡선(파괴 없음) */
+const STONE_TIERS = [
+  { id: 0, name: '하급 강화석', short: '하급', hanja: '下', color: '#c6cdd4', glow: '#7f8a90' },
+  { id: 1, name: '중급 강화석', short: '중급', hanja: '中', color: '#5fd36a', glow: '#2f9c48' },
+  { id: 2, name: '상급 강화석', short: '상급', hanja: '上', color: '#4aa8ff', glow: '#2a6fe0' },
+  { id: 3, name: '전설 강화석', short: '전설', hanja: '傳', color: '#c07bff', glow: '#ff9a2e' },
+  { id: 4, name: '신화 강화석', short: '신화', hanja: '神', color: '#ffd84a', glow: '#ff4a4a' }
+];
+const STONE_RATE = 50;
+/* 목표 강화 수(1..15)별 성공 확률(%) · 필요 강화석 등급 · 개수 */
+const EN_CHANCE = [0, 100, 95, 90, 85, 80, 70, 60, 52, 45, 35, 28, 20, 15, 10, 5];
+const EN_TIER_IDX = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4];
+const EN_COUNT = [0, 1, 1, 2, 2, 3, 2, 3, 4, 5, 3, 4, 5, 5, 6, 8];
 
 const Gear = (() => {
   const KEYS = GEAR_SLOTS.map(s => s.key);
@@ -2917,6 +3655,17 @@ const Gear = (() => {
     if (!save.ownedManuals || typeof save.ownedManuals !== 'object') save.ownedManuals = {};
     if (!Array.isArray(save.equippedManuals)) save.equippedManuals = [];
     if (typeof save.stones !== 'number' || isNaN(save.stones)) save.stones = 0;
+    /* v0.4.0 — 5등급 강화석 배열로 마이그레이션(기존 단일 stones → 하급으로 이관) + 테스트 편의 초기 지급 */
+    if (!Array.isArray(save.stonesByTier) || save.stonesByTier.length !== 5) {
+      save.stonesByTier = [Math.max(0, Number(save.stones) || 0), 0, 0, 0, 0];
+    } else {
+      save.stonesByTier = save.stonesByTier.map(v => Math.max(0, v | 0));
+    }
+    if (!save.gear.stonesGrant) {
+      save.stonesByTier[0] += 120; save.stonesByTier[1] += 55; save.stonesByTier[2] += 15; save.stonesByTier[3] += 3; save.stonesByTier[4] += 1;
+      save.gear.stonesGrant = true;
+    }
+    syncStones(save);
     if (!CLASS_NAME[save.lastCls]) save.lastCls = 'sword';
     /* 깨진 항목 정리 */
     save.inventory = save.inventory.filter(it => it && it.uid && KEYS.indexOf(it.slot) >= 0);
@@ -2936,7 +3685,7 @@ const Gear = (() => {
       const mm = { bijeom: 1, simbeop: 1, yeonhwa: 1, chosang: 1, mangeom: 1 };
       for (const id in mm) if (!save.ownedManuals[id]) save.ownedManuals[id] = mm[id];
       if (!save.equippedManuals.length) save.equippedManuals = ['bijeom', 'yeonhwa', 'chosang', 'simbeop'];
-      save.stones = (save.stones || 0) + 12;
+      save.stonesByTier[0] += 12; syncStones(save);
       save.gold = (save.gold || 0) + 1500;      // 강화 시험용 냥
       save.gear.starter = true;
       save.gear.v = 3;
@@ -2949,6 +3698,33 @@ const Gear = (() => {
     }).slice(0, GEAR_MANUAL_SLOTS);
     KEYS.forEach(k => { if (save.equipped[k] === undefined) save.equipped[k] = null; });
     return save;
+  }
+
+  /* ---------- v0.4.0 강화석(5등급) · 50개 합성 → 상위 1개 ---------- */
+  function syncStones(save) {
+    if (!Array.isArray(save.stonesByTier) || save.stonesByTier.length !== 5) save.stonesByTier = [0, 0, 0, 0, 0];
+    let tot = 0;
+    for (let i = 0; i < 5; i++) { save.stonesByTier[i] = Math.max(0, save.stonesByTier[i] | 0); tot += save.stonesByTier[i]; }
+    save.stones = tot;
+    return save.stonesByTier;
+  }
+  function addStones(save, tier, n) {
+    if (!Array.isArray(save.stonesByTier) || save.stonesByTier.length !== 5) save.stonesByTier = [0, 0, 0, 0, 0];
+    tier = Math.max(0, Math.min(4, tier | 0));
+    save.stonesByTier[tier] = (save.stonesByTier[tier] | 0) + (n == null ? 1 : n);
+    return syncStones(save);
+  }
+  function stoneTier(save, tier) { return (save && save.stonesByTier && save.stonesByTier[tier]) || 0; }
+  function combineStones(save, tier, times) {
+    if (!Array.isArray(save.stonesByTier) || save.stonesByTier.length !== 5) save.stonesByTier = [0, 0, 0, 0, 0];
+    tier = Math.max(0, Math.min(3, tier | 0));
+    const max = Math.floor((save.stonesByTier[tier] || 0) / STONE_RATE);
+    if (max < 1) return { ok: false, why: STONE_TIERS[tier].short + ' 강화석이 50개 모자란다', n: 0, max: 0 };
+    const n = times === 'max' ? max : Math.max(1, Math.min(max, times == null ? 1 : times | 0));
+    save.stonesByTier[tier] -= n * STONE_RATE;
+    save.stonesByTier[tier + 1] = (save.stonesByTier[tier + 1] | 0) + n;
+    syncStones(save);
+    return { ok: true, n, max, from: tier, to: tier + 1, maxPossible: max };
   }
 
   /* ---------- 착용 · 강화 · 분해 ---------- */
@@ -2965,34 +3741,82 @@ const Gear = (() => {
     save.equipped[it.slot] = it.uid;
     return { ok: true, item: it, prev };
   }
+  /* v0.4.0 — 착용 해제 (실시간 외형 오버레이가 사라진다) */
+  function unequip(save, slot) {
+    if (!save || !save.equipped || !save.equipped[slot]) return { ok: false, why: '착용 중인 장비가 없다' };
+    const it = eqItem(save, slot);
+    save.equipped[slot] = null;
+    return { ok: true, item: it };
+  }
+  /* v0.4.0 — 재질 한 줄 · 무기 오라 팔레트 · 강화 구간 */
+  function materialOf(it, cls) {
+    if (!it) return '—';
+    const g = gradeOf(it);
+    let arr = GEAR_MATERIAL[it.slot];
+    if (it.slot === 'weapon') {
+      const ck = CLASS_NAME[it.cls] ? it.cls : (CLASS_NAME[cls] ? cls : 'sword');
+      arr = GEAR_MATERIAL.weapon[ck] || GEAR_MATERIAL.weapon.sword;
+    }
+    return (arr && arr[g.id]) || '—';
+  }
+  function weaponAura(it, cls) {
+    if (!it) return null;
+    const g = gradeOf(it);
+    if (g.id < 1) return null;
+    const ck = CLASS_NAME[it.cls] ? it.cls : (CLASS_NAME[cls] ? cls : 'sword');
+    return (GEAR_WEAPON_AURA[ck] || GEAR_WEAPON_AURA.sword)[g.id] || null;
+  }
+  /* 강화 구간: 0 = +0~+3 · 4 = +4~+6 · 7 = +7~+9 · 10~15 = 단계별 초화려 진화 */
+  function enTier(en) {
+    en = en || 0;
+    return en >= 15 ? 15 : en >= 14 ? 14 : en >= 13 ? 13 : en >= 12 ? 12 : en >= 11 ? 11 : en >= 10 ? 10 : en >= 7 ? 7 : en >= 4 ? 4 : 0;
+  }
+  /* v0.4.0 — 강화 계획(목표 단계·확률·필요 강화석 등급/개수) */
+  function enhancePlan(it) {
+    const cur = (it && it.en) || 0;
+    const max = cur >= GEAR_MAX_EN;
+    const target = Math.min(GEAR_MAX_EN, cur + 1);
+    const tier = EN_TIER_IDX[target] || 0;
+    return { cur, max, target, chance: EN_CHANCE[target] || 0, tier, count: EN_COUNT[target] || 1, stone: STONE_TIERS[tier] };
+  }
   function enhanceCost(it) {
     const n = it.en || 0, g = gradeOf(it);
-    const gold = Math.round((30 + n * 17 + n * n * 3) * g.costMul);
-    const stones = n >= 10 ? 2 : n >= 6 ? 1 : 0;   // +7부터 강화석 1, +11부터 2
-    return { gold, stones };
+    const target = Math.min(GEAR_MAX_EN, n + 1);
+    const gold = Math.round((30 + target * 17 + target * target * 3) * g.costMul);
+    const tier = EN_TIER_IDX[target] || 0;
+    const count = EN_COUNT[target] || 1;
+    return { gold, stones: count, count, tier, chance: EN_CHANCE[target] || 0 };
   }
   function canEnhance(save, it) {
-    if ((it.en || 0) >= GEAR_MAX_EN) return { ok: false, why: '최대 강화(+12)' };
+    if ((it.en || 0) >= GEAR_MAX_EN) return { ok: false, why: '최대 강화(+15)' };
     const c = enhanceCost(it);
     if ((save.gold || 0) < c.gold) return { ok: false, why: '냥 부족' };
-    if ((save.stones || 0) < c.stones) return { ok: false, why: '강화석 부족' };
+    const have = (save.stonesByTier && save.stonesByTier[c.tier]) || 0;
+    if (have < c.count) return { ok: false, why: STONE_TIERS[c.tier].short + ' 강화석 부족' };
     return { ok: true, cost: c };
   }
+  /* 성공 확률 판정 — 실패해도 장비 파괴 없음 · 재료만 소모 */
   function enhance(save, it) {
     const c = canEnhance(save, it); if (!c.ok) return c;
-    save.gold -= c.cost.gold; save.stones -= c.cost.stones; it.en = (it.en || 0) + 1;
-    return { ok: true, en: it.en, cost: c.cost };
+    save.gold -= c.cost.gold;
+    save.stonesByTier[c.cost.tier] -= c.cost.count; syncStones(save);
+    const chance = c.cost.chance;
+    const roll = Math.floor(Math.random() * 100);
+    const success = roll < chance;
+    const before = it.en || 0;
+    if (success) it.en = Math.min(GEAR_MAX_EN, before + 1);
+    return { ok: true, success, chance, roll, before, en: it.en || 0, target: Math.min(GEAR_MAX_EN, before + 1), cost: c.cost };
   }
   function refund(it) {
     const g = gradeOf(it), en = it.en || 0;
-    return { gold: Math.round((22 + it.grade * 34 + en * 14) * g.costMul), stones: 1 + it.grade + Math.floor(en / 3) };
+    return { gold: Math.round((22 + it.grade * 34 + en * 14) * g.costMul), stones: 1 + it.grade + Math.floor(en / 3), tier: Math.min(4, it.grade) };
   }
   function disassemble(save, uid) {
     if (isEquipped(save, uid)) return { ok: false, why: '착용 중인 장비는 먼저 교체해야 분해할 수 있다' };
     const i = (save.inventory || []).findIndex(it => it.uid === uid);
     if (i < 0) return { ok: false, why: '없는 장비' };
     const it = save.inventory[i], r = refund(it);
-    save.inventory.splice(i, 1); save.gold = (save.gold || 0) + r.gold; save.stones = (save.stones || 0) + r.stones;
+    save.inventory.splice(i, 1); save.gold = (save.gold || 0) + r.gold; addStones(save, r.tier, r.stones);
     return { ok: true, refund: r, item: it };
   }
   function trashCount(save) {
@@ -3005,9 +3829,9 @@ const Gear = (() => {
     for (let i = save.inventory.length - 1; i >= 0; i--) {
       const it = save.inventory[i];
       if (it.grade !== 0 || isEquipped(save, it.uid)) continue;
-      const r = refund(it); gold += r.gold; stones += r.stones; save.inventory.splice(i, 1); n++;
+      const r = refund(it); gold += r.gold; stones += r.stones; addStones(save, r.tier, r.stones); save.inventory.splice(i, 1); n++;
     }
-    save.gold = (save.gold || 0) + gold; save.stones = (save.stones || 0) + stones;
+    save.gold = (save.gold || 0) + gold;
     return { n, gold, stones };
   }
   function bestFor(save, slot, cls) {
@@ -3062,7 +3886,7 @@ const Gear = (() => {
     const cur = save.ownedManuals[id] || 0;
     if (!cur) { save.ownedManuals[id] = 1; return { id, lv: 1, isNew: true, maxed: false }; }
     if (cur < 5) { save.ownedManuals[id] = cur + 1; return { id, lv: cur + 1, isNew: false, maxed: false }; }
-    save.stones = (save.stones || 0) + 2;
+    addStones(save, 0, 2);
     return { id, lv: 5, isNew: false, maxed: true };
   }
   function equipManual(save, id) {
@@ -3088,7 +3912,8 @@ const Gear = (() => {
     KEYS, gradeOf, slotOf, itemName, itemStats, powerOf, itemPower, statLine,
     eqItem, isEquipped, totals, manualRating, totalPower,
     makeItem, rollItem, migrate,
-    canEquip, equip, enhanceCost, canEnhance, enhance, refund, disassemble, trashCount, disassembleTrash,
+    canEquip, equip, unequip, materialOf, weaponAura, enTier, enhancePlan, enhanceCost, canEnhance, enhance, refund, disassemble, trashCount, disassembleTrash,
+    syncStones, addStones, stoneTier, combineStones,
     bestFor, autoEquipBest, onClassChange,
     rollManual, addManual, equipManual, unequipManual, replaceManual
   };
@@ -3108,7 +3933,8 @@ const Game = (() => {
   const DEFAULT_SAVE = () => ({
     gold: 0, best: 0, bestWave: 0, cleared: [], train: { atk: 0, hp: 0, crit: 0, magnet: 0 }, muted: false, plays: 0,
     /* v0.3.0 — 장비(gear) · 착용(equipped) · 보관(inventory) · 비급(ownedManuals/equippedManuals) · 강화석(stones) */
-    lastCls: 'sword', gear: null, equipped: null, inventory: null, ownedManuals: null, equippedManuals: null, stones: 0
+    /* v0.4.0 — 성별(gender: 'm' | 'f') */
+    lastCls: 'sword', gear: null, equipped: null, inventory: null, ownedManuals: null, equippedManuals: null, stones: 0, gender: 'm'
   });
   let save = DEFAULT_SAVE();
   function loadSave() {
@@ -3119,6 +3945,7 @@ const Game = (() => {
         save = Object.assign(DEFAULT_SAVE(), s);
         save.train = Object.assign({ atk: 0, hp: 0, crit: 0, magnet: 0 }, s.train || {});
         if (!Array.isArray(save.cleared)) save.cleared = [];
+        if (save.gender !== 'f') save.gender = 'm';
       }
     } catch (e) { save = DEFAULT_SAVE(); }
     /* v0.2 이하 저장 데이터 → v0.3 장비·비급함 안전 마이그레이션(스타터 1회 지급) */
@@ -3746,6 +4573,11 @@ const Game = (() => {
       /* 보스 확정 드랍 — 장비 보물상자 2개 + 비급 상자 1개 */
       for (let i = 0; i < 2; i++) { const gd = makeDrop(e.x + rnd(-70, 70), e.y + rnd(-30, 40), 'gearchest', 1); gd.luck = 1.0; S.drops.push(gd); }
       const mcx = makeDrop(e.x, e.y + 36, 'chest', 1); mcx.luck = 1.5; S.drops.push(mcx);
+      /* v0.4.0 — 보스 강화석: 상급 확정 2 · 전설 1~2 · 신화 8% */
+      for (let i = 0; i < 2; i++) S.drops.push(makeDrop(e.x + rnd(-60, 60), e.y + rnd(-30, 30), 'stone', 2));
+      S.drops.push(makeDrop(e.x + rnd(-40, 40), e.y, 'stone', 3));
+      if (Math.random() < .55) S.drops.push(makeDrop(e.x + rnd(-40, 40), e.y + 10, 'stone', 3));
+      if (Math.random() < .08) S.drops.push(makeDrop(e.x, e.y + 20, 'stone', 4));
       UI.setBoss(null, false);
       setTimeout(() => { if (!S.cleared) chapterClear(); }, 900);
     } else {
@@ -3765,11 +4597,23 @@ const Game = (() => {
         const gd = makeDrop(e.x, e.y, 'gearchest', 1); gd.luck = 0; S.drops.push(gd);
       }
       if (Math.random() < .0025) { const mc = makeDrop(e.x, e.y, 'chest', 1); mc.luck = 0; S.drops.push(mc); }
+      /* v0.4.0 — 강화석 파밍: 잡몹(하급) · 정예(하~중급) · 중간보스(중~상급, 가끔 전설) */
+      if (e.mid) {
+        if (Math.random() < .9) S.drops.push(makeDrop(e.x + rnd(-14, 14), e.y, 'stone', 1));
+        if (Math.random() < .6) S.drops.push(makeDrop(e.x + rnd(-14, 14), e.y, 'stone', 2));
+        if (Math.random() < .07) S.drops.push(makeDrop(e.x, e.y, 'stone', 3));
+      } else if (e.elite) {
+        if (Math.random() < .75) S.drops.push(makeDrop(e.x + rnd(-10, 10), e.y, 'stone', 0));
+        if (Math.random() < .5) S.drops.push(makeDrop(e.x + rnd(-10, 10), e.y, 'stone', 1));
+        if (Math.random() < .05) S.drops.push(makeDrop(e.x, e.y, 'stone', 2));
+      } else if (Math.random() < .22) {
+        S.drops.push(makeDrop(e.x + rnd(-8, 8), e.y, 'stone', 0));
+      }
     }
     S.enemies.splice(S.enemies.indexOf(e), 1);
   }
   function makeDrop(x, y, kind, v) {
-    return { x, y, vx: rnd(-60, 60), vy: rnd(-80, -20), kind, v: v || 1, t: 0, life: kind === 'gold' ? 14 : (kind === 'chest' || kind === 'gearchest') ? 40 : 18, r: (kind === 'chest' || kind === 'gearchest') ? 13 : 7, a: 0, luck: 0 };
+    return { x, y, vx: rnd(-60, 60), vy: rnd(-80, -20), kind, v: v === undefined ? 1 : v, t: 0, life: kind === 'gold' ? 14 : (kind === 'chest' || kind === 'gearchest') ? 40 : 18, r: (kind === 'chest' || kind === 'gearchest') ? 13 : 7, a: 0, luck: 0 };
   }
 
   /* ---------- 적 이동/공격 ---------- */
@@ -4162,6 +5006,14 @@ const Game = (() => {
       burst(p.x, p.y, 22, gc.color, { sp1: 230, r: 2.6 });
       ring(p.x, p.y, 8, 110, gc.color, .45, 3);
       Sound.play('levelup'); buzz(10);
+    } else if (d.kind === 'stone') {
+      /* v0.4.0 — 강화석 획득 (5등급) */
+      const tier = Math.max(0, Math.min(4, d.v | 0));
+      Gear.addStones(save, tier, 1); persist();
+      const st = STONE_TIERS[tier];
+      popup(p.x, p.y - 30, st.short + ' 강화석 +1', { c: st.color, size: tier >= 3 ? 17 : (tier >= 1 ? 14 : 12) });
+      if (tier >= 2) { UI.toast(st.name + ' 획득'); burst(p.x, p.y, 12, st.color, { sp1: 170, r: 2.2 }); }
+      Sound.play(tier >= 3 ? 'levelup' : 'coin'); buzz(tier >= 3 ? 12 : 3);
     } else if (d.kind === 'gearchest') {
       /* 장비 보물상자 — 장비 1종을 가방(inventory)에 넣는다 */
       const it = Gear.rollItem(save, d.luck || 0, S.cls);
@@ -4549,7 +5401,7 @@ const Game = (() => {
     ctx.restore();
 
     /* ── 키아트: 직업 일러스트 (로딩 전엔 벡터 실루엣 폴백) ── */
-    const himg = Art.img('hero_' + S.cls);
+    const himg = Art.heroImage(S.cls, save.gender);
     const cxh = VW * .5, cyh = VH * .45;
     const fsK = Math.min(VW * .80, VH * .37);
     if (himg) {
@@ -4706,6 +5558,24 @@ const Game = (() => {
         ctx.strokeStyle = '#9fe8ff'; ctx.lineWidth = 3.4;
         ctx.beginPath(); ctx.arc(d.x, y, 5.5, Math.PI * .15, Math.PI * .85); ctx.stroke();
         ctx.fillStyle = '#9fe8ff'; ctx.fillRect(d.x - 7.6, y + 2.2, 3.6, 5.4); ctx.fillRect(d.x + 4, y + 2.2, 3.6, 5.4);
+      } else if (d.kind === 'stone') {
+        /* v0.4.0 — 강화석 결정 (등급별 색) */
+        const st = STONE_TIERS[Math.max(0, Math.min(4, d.v | 0))];
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = Art.rg(d.x, y, 0, 17, [[0, Art.rgba(st.color, .95)], [.5, Art.rgba(st.color, .42)], [1, Art.rgba(st.color, 0)]]);
+        ctx.beginPath(); ctx.arc(d.x, y, 17, 0, TAU); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        /* 마름모 결정 */
+        ctx.beginPath(); ctx.moveTo(d.x, y - 8.4); ctx.lineTo(d.x + 6.4, y); ctx.lineTo(d.x, y + 8.4); ctx.lineTo(d.x - 6.4, y); ctx.closePath();
+        const sg2 = ctx.createLinearGradient(d.x - 6, y - 8, d.x + 6, y + 8);
+        sg2.addColorStop(0, '#ffffff'); sg2.addColorStop(.4, st.color); sg2.addColorStop(1, st.glow);
+        ctx.fillStyle = sg2; ctx.fill();
+        ctx.strokeStyle = 'rgba(10,8,6,.9)'; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = .9;
+        ctx.beginPath(); ctx.moveTo(d.x - 3, y - 2.4); ctx.lineTo(d.x, y - 6); ctx.lineTo(d.x + 3, y - 2.4); ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(255,255,255,${.7 * tw})`;
+        ctx.beginPath(); ctx.arc(d.x + 4.6, y - 6.6, 1.3, 0, TAU); ctx.fill();
       } else if (d.kind === 'chest') {
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = Art.rg(d.x, y, 0, 26, [[0, 'rgba(160,250,255,.95)'], [.5, 'rgba(60,200,255,.45)'], [1, 'rgba(60,200,255,0)']]);
@@ -4818,7 +5688,7 @@ const Game = (() => {
 
   function drawPlayer() {
     const p = P(), c = CLASSES[p.cls];
-    const hspr = Art.heroSprite(p.cls);
+    const hspr = Art.heroSprite(p.cls, save.gender);
     const isImg = hspr && hspr.tagName === 'IMG';
     ctx.save();
     /* 잔상 */
@@ -5376,7 +6246,9 @@ const Game = (() => {
 
   /* ---------- 공개 ---------- */
   return {
-    S, G, startChapter, resize, bindInput, togglePause, draw, persist, save: () => save,
+    S, G, startChapter, resize, bindInput, togglePause, draw, persist, save: () => save, buzz,
+    /* v0.4.0 — 남/여 선택 (localStorage 영구 저장) */
+    setGender(g) { save.gender = g === 'f' ? 'f' : 'm'; persist(); return save.gender; },
     start() { requestAnimationFrame(loop); },
     reloadSave: loadSave,
     refreshArt() { S.bg = null; S.bgKey = ''; },
@@ -5393,7 +6265,10 @@ const Game = (() => {
       die() { P().hp = 0; gameOver(); },
       chest(kind) { const p = P(); if (!p) return null; const d = makeDrop(p.x + rnd(-16, 16), p.y - 24, kind || 'gearchest', 1); d.luck = kind === 'chest' ? 1.2 : .8; S.drops.push(d); return d.kind; },
       giveGear(slot, grade, en) { const it = Gear.rollItem(save, 0, S.cls, { slot: slot || 'weapon', grade: grade === undefined ? 2 : grade, en: en || 0 }); save.inventory.push(it); persist(); return it; },
-      giveManual(id, lv) { if (SKILLS[id]) { save.ownedManuals[id] = Math.min(5, lv || 1); persist(); } return save.ownedManuals[id]; }
+      giveManual(id, lv) { if (SKILLS[id]) { save.ownedManuals[id] = Math.min(5, lv || 1); persist(); } return save.ownedManuals[id]; },
+      giveStones(tier, n) { Gear.addStones(save, tier === undefined ? 0 : tier, n === undefined ? 1 : n); persist(); return save.stonesByTier.slice(); },
+      setEn(uid, en) { const it = save.inventory.find(x => x.uid === uid); if (it) { it.en = Math.max(0, Math.min(GEAR_MAX_EN, en | 0)); persist(); } return it ? it.en : null; },
+      resetShopCode() { if (save.shopCodes) delete save.shopCodes.pack1; persist(); }
     }
   };
 })();
@@ -5401,6 +6276,15 @@ const Game = (() => {
 /* ============================================================
    UI — 화면 · 컷신 · 카드 · HUD
    ============================================================ */
+/* v0.4.0 — 남/여 선택 세그먼트 (타이틀 · 무고 착용샷 공용) */
+function genderSegHTML(cur, extraCls, idName) {
+  const c = cur === 'f' ? 'f' : 'm';
+  return `<div class="genderSeg${extraCls ? ' ' + extraCls : ''}"${idName ? ` id="${idName}"` : ''} role="group" aria-label="성별 선택">
+    <button class="genBtn${c === 'm' ? ' on' : ''}" data-act="gender" data-g="m" aria-pressed="${c === 'm' ? 'true' : 'false'}"><b>男</b><i>남</i></button>
+    <span class="genDot">·</span>
+    <button class="genBtn${c === 'f' ? ' on' : ''}" data-act="gender" data-g="f" aria-pressed="${c === 'f' ? 'true' : 'false'}"><b>女</b><i>여</i></button>
+  </div>`;
+}
 const UI = (() => {
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -5523,12 +6407,12 @@ const UI = (() => {
     $('#bossTag').textContent = e.tag || '보스';
   }
 
-  /* 직업 카드 초상 — 일러스트 스프라이트(로딩 전엔 벡터 폴백) */
+  /* 직업 카드 초상 — 일러스트 스프라이트(로딩 전엔 벡터 폴백) · v0.4.0 남/여 반영 */
   function drawClsPort(cv, k) {
     if (!cv) return;
     const cx = cv.getContext('2d');
     const c = CLASSES[k];
-    const spr = Art.heroSprite(k);
+    const spr = Art.heroSprite(k, Game.save().gender);
     cx.clearRect(0, 0, 120, 56);
     const g = cx.createRadialGradient(60, 32, 2, 60, 32, 46);
     g.addColorStop(0, Art.rgba(c.color, .42)); g.addColorStop(.55, Art.rgba(c.color, .13)); g.addColorStop(1, Art.rgba(c.color, 0));
@@ -5577,15 +6461,16 @@ const UI = (() => {
       </div>
       <div style="flex:1;min-height:calc(var(--u)*64)"></div>
       <div class="clsHead">
-        <span class="t">출전할 무인</span>
-        <span class="s">직업마다 무기·시작 무공이 다르다</span>
+        <div class="chL"><span class="t">출전할 무인</span><span class="s">직업마다 무기·시작 무공이 다르다</span></div>
+        ${genderSegHTML(save.gender, 'titleGen', 'genderSeg')}
       </div>
       <div class="clsGrid" id="clsGrid"></div>
       <div class="titleBtns">
         <button class="btn primary" id="btnStart">출 전 하 기</button>
         <div class="btnRow">
-          <button class="btn ghost bagT" id="tBtnBag">🎒 가방</button>
-          <button class="btn ghost bagT" id="tBtnManuals">📜 비급함</button>
+          <button class="btn ghost bagT" id="tBtnBag"><span class="bagI">武庫</span>가방</button>
+          <button class="btn ghost bagT" id="tBtnManuals"><span class="bagI">秘笈</span>비급함</button>
+          <button class="btn ghost bagT" id="tBtnShop"><span class="bagI">萬物</span>만물상</button>
         </div>
         <div class="btnRow">
           <button class="btn ghost" id="btnChron">연대기 <span style="opacity:.5;font-size:calc(var(--u)*9)">9화</span></button>
@@ -5625,10 +6510,22 @@ const UI = (() => {
       });
     });
     $('#btnStart').onclick = () => { Sound.play('ui'); showChapters(); };
+    /* v0.4.0 — 남/여 선택 토글 (男 · 女) — 저장 + 키아트·직업 카드 즉시 반영 */
+    const gseg = $('#genderSeg');
+    if (gseg) gseg.addEventListener('click', (e) => {
+      const b = e.target.closest('.genBtn'); if (!b) return;
+      const g = b.dataset.g === 'f' ? 'f' : 'm';
+      if (Game.save().gender === g) return;
+      Game.setGender(g);
+      Sound.play('ui');
+      $$('#genderSeg .genBtn').forEach(x => { const on = x.dataset.g === g; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $$('#clsGrid .clsCard').forEach(el => { const cv = el.querySelector('canvas'); if (cv) drawClsPort(cv, el.dataset.cls); });
+    });
     $('#btnChron').onclick = () => { Sound.play('ui'); showChronicle(); };
     $('#btnTrain').onclick = () => { Sound.play('ui'); showTraining(); };
     $('#tBtnBag').onclick = () => { Sound.play('ui'); Bag.open('gear', 'title'); };
     $('#tBtnManuals').onclick = () => { Sound.play('ui'); Bag.open('manuals', 'title'); };
+    $('#tBtnShop').onclick = () => { Sound.play('ui'); Bag.open('shop', 'title'); };
     Tester.bind(screens);
     Sound.music('title', 68);
     syncMute();
@@ -5819,8 +6716,9 @@ const UI = (() => {
     if (speech) {
       const cv = port.querySelector('canvas'), cx = cv.getContext('2d');
       cx.clearRect(0, 0, cv.width, cv.height);
-      const pim = Art.portraitImage(l.face);
-      if (pim) {
+      const pim = l.face === 'hero' ? null : Art.portraitImage(l.face);
+      const him = l.face === 'hero' ? Art.heroImage(Game.S.cls, Game.save().gender) : null;
+      if (pim || him) {
         /* AI 일러스트 초상화 — 둥근 금테 프레임 */
         const rr = 16;
         const roundPath = (x, y, w, h, r) => {
@@ -5834,7 +6732,14 @@ const UI = (() => {
         const bg = cx.createRadialGradient(cv.width / 2, cv.height * .36, 8, cv.width / 2, cv.height * .42, cv.width * .8);
         bg.addColorStop(0, 'rgba(255,190,110,.42)'); bg.addColorStop(.5, 'rgba(180,90,40,.16)'); bg.addColorStop(1, 'rgba(8,12,16,0)');
         cx.fillStyle = bg; cx.fillRect(0, 0, cv.width, cv.height);
-        Art.drawCover(cx, pim, 0, 0, cv.width, cv.height, .5, .28);
+        if (him) {
+          /* v0.4.0 — 주인공 컷신 초상: 남/여 일러스트에서 얼굴~가슴을 잘라 담는다 */
+          const iw = him.naturalWidth || him.width, ih = him.naturalHeight || him.height;
+          const sw = iw * .36, sh = sw * (cv.height / cv.width);
+          cx.drawImage(him, iw * .5 - sw / 2, Math.max(0, ih * .015), sw, sh, 0, 0, cv.width, cv.height);
+        } else {
+          Art.drawCover(cx, pim, 0, 0, cv.width, cv.height, .5, .28);
+        }
         const fade = cx.createLinearGradient(0, cv.height * .72, 0, cv.height);
         fade.addColorStop(0, 'rgba(4,7,10,0)'); fade.addColorStop(1, 'rgba(4,7,10,.9)');
         cx.fillStyle = fade; cx.fillRect(0, cv.height * .72, cv.width, cv.height * .28);
@@ -6065,12 +6970,15 @@ const UI = (() => {
 })();
 
 /* ============================================================
-   BAG — v0.3.0 🎒 가방(장비 6슬롯 · 강화 · 분해) + 📜 비급함(4칸 장착/교체)
+   BAG — v0.4.0-alpha 武庫 무고(착용샷 페이퍼돌) + 秘笈 비급함(두루마리·고서)
+   · 옻칠 목재 · 한지 결 · 금테/옥빛 모서리 · 붉은 낙관(武庫 / 秘笈)
+   · 중앙 캐릭터(남/여 8인) + 양옆 6슬롯 금실 연결 + 실시간 외형 오버레이
+   · PC(≥900px): 보관함 격자 | 캐릭터 | 능력치 3단 · 모바일: 페이퍼돌 + 아이콘 격자
    타이틀 · 전투 중 상단 가방 버튼 · 일시정지에서 열린다 (열면 자동 일시정지)
    ============================================================ */
 const Bag = (() => {
   let root = null, tab = 'gear', gFilter = 'all', gSort = 'grade', mFilter = 'all';
-  let detailUid = null, detailMid = null, from = 'title';
+  let detailUid = null, detailMid = null, from = 'title', shopRatesOpen = true;
 
   const SKILL_TYPE = {
     homing: '유도 비급', fan: '부채꼴 검기', chain: '연쇄 번개', orbit: '주위 검진', meteor: '낙하 검격',
@@ -6081,6 +6989,7 @@ const Bag = (() => {
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function sv() { return Game.save(); }
   function clsKey() { return Game.S.cls; }
+  function gender() { return Game.save().gender === 'f' ? 'f' : 'm'; }
   function inRun() { return Game.inRun(); }
   function snd(n) { try { Sound.play(n); } catch (e) { } }
 
@@ -6088,9 +6997,9 @@ const Bag = (() => {
     if (!root) {
       root = document.createElement('div');
       root.id = 'bag'; root.className = 'hidden';
-      root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '가방');
+      root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '무고 · 가방');
       root.addEventListener('click', onClick);
-      document.getElementById('stage').appendChild(root);
+      document.body.appendChild(root);   // v0.4.0 — PC 넓은 화면(≥900px)에서 화면 전체를 덮는 3단 무고
     }
     return root;
   }
@@ -6099,7 +7008,7 @@ const Bag = (() => {
   /* ---------- 열기 / 닫기 ---------- */
   function open(which, fromWhere) {
     from = fromWhere || 'title';
-    tab = which === 'manuals' ? 'manuals' : 'gear';
+    tab = which === 'manuals' ? 'manuals' : which === 'shop' ? 'shop' : 'gear';
     detailUid = null; detailMid = null;
     if (from === 'play') Game.bagPause(true);          // 전투 중이면 자동 일시정지
     const r = el(); r.classList.remove('hidden');
@@ -6123,8 +7032,8 @@ const Bag = (() => {
     const keep = body0 ? body0.scrollTop : 0;
     root.innerHTML = `<div class="bagSheet">
       ${headHTML(s)}
-      <div class="bagBody" id="bagBody">${tab === 'gear' ? gearBody(s) : manualsBody(s)}</div>
-      ${tab === 'gear' ? gearModal(s) : manualModal(s)}
+      <div class="bagBody ${tab === 'gear' ? 'gearMode' : 'manMode'}" id="bagBody">${tab === 'gear' ? gearBody(s) : tab === 'manuals' ? manualsBody(s) : shopBody(s)}</div>
+      ${tab === 'gear' ? gearModal(s) : tab === 'manuals' ? manualModal(s) : ''}
     </div>`;
     const nb = document.getElementById('bagBody');
     if (nb) nb.scrollTop = keep;
@@ -6132,53 +7041,333 @@ const Bag = (() => {
 
   function headHTML(s) {
     const owned = Object.keys(s.ownedManuals).filter(id => SKILLS[id]).length;
+    const gear = tab === 'gear', man = tab === 'manuals', shop = tab === 'shop';
+    const title = gear ? '<span class="wuSeal">武庫</span><span class="wt">무고 · 장비 가방</span>' : man ? '<span class="wuSeal">秘笈</span><span class="wt">비급함</span>' : '<span class="wuSeal">萬物</span><span class="wt">만물상</span>';
+    const sub = gear ? '옻칠 무고 · 무기·반지 · 투구·갑옷·망토·신발 여섯 칸' : man ? '고서 두루마리 네 권 · 판을 넘어 영구 저장' : '출시 준비 중 · 테스트 모드 상점 (실제 결제 없음)';
     return `<div class="bagHead">
       <button class="back" data-act="close" aria-label="닫기">←</button>
-      <div class="bhTitle"><h2>🎒 가방</h2><div class="sub">장비 6슬롯 · 비급 4칸 · 판을 넘어 영구 저장</div></div>
+      <div class="bhTitle">
+        <h2>${title}</h2>
+        <div class="sub">${sub}</div>
+      </div>
       <div class="bhCur">
         <div class="curChip"><span>냥</span><b>${Game.comma(s.gold)}</b></div>
         <div class="curChip"><span>강화석</span><b>${Game.comma(s.stones)}</b></div>
       </div>
     </div>
     <div class="bagTabs">
-      <button class="bt ${tab === 'gear' ? 'on' : ''}" data-act="tab" data-tab="gear">장비 가방</button>
-      <button class="bt ${tab === 'manuals' ? 'on' : ''}" data-act="tab" data-tab="manuals">📜 비급함 <i>${owned}</i></button>
+      <button class="bt ${gear ? 'on' : ''}" data-act="tab" data-tab="gear"><span class="btH">武庫</span>장비 가방</button>
+      <button class="bt ${man ? 'on' : ''}" data-act="tab" data-tab="manuals"><span class="btH">秘笈</span>비급함 <i>${owned}</i></button>
+      <button class="bt ${shop ? 'on' : ''}" data-act="tab" data-tab="shop"><span class="btH">萬物</span>만물상</button>
     </div>`;
   }
 
-  /* ---------- 장비 탭 ---------- */
-  function cmpHTML(s, it, ck) {
-    if (Gear.isEquipped(s, it.uid)) return '<span class="eqBadge">착용 중</span>';
-    if (it.slot === 'weapon' && it.cls && it.cls !== ck) return `<span class="warn">${esc((CLASSES[it.cls] || {}).name || '')} 전용</span>`;
+  /* ---------- 장비 비교 표식 ---------- */
+  function cmpInfo(s, it, ck) {
+    if (Gear.isEquipped(s, it.uid)) return { k: 'eq', html: '<span class="eqBadge">착용 중</span>' };
+    if (it.slot === 'weapon' && it.cls && it.cls !== ck) return { k: 'bad', html: `<span class="warn">${esc((CLASSES[it.cls] || {}).name || '')} 전용</span>` };
     const eq = Gear.eqItem(s, it.slot);
     const p = Gear.itemPower(it), ep = eq ? Gear.itemPower(eq) : 0;
     const d = p - ep;
-    if (!eq) return `<span class="cmp up">↑ ${Game.comma(p)}</span>`;
-    if (d > 0) return `<span class="cmp up">↑ +${Game.comma(d)}</span>`;
-    if (d < 0) return `<span class="cmp down">↓ ${Game.comma(d)}</span>`;
-    return '<span class="cmp same">= 동급</span>';
+    if (!eq) return { k: 'up', html: `<span class="cmp up">↑ ${Game.comma(p)}</span>` };
+    if (d > 0) return { k: 'up', html: `<span class="cmp up">↑ +${Game.comma(d)}</span>` };
+    if (d < 0) return { k: 'down', html: `<span class="cmp down">↓ ${Game.comma(d)}</span>` };
+    return { k: 'same', html: '<span class="cmp same">= 동급</span>' };
   }
 
+  /* ---------- v0.4.0 강화석 5등급 패널 (50개 합성 → 상위 1개) ---------- */
+  function stoneBoxHTML(s) {
+    const arr = s.stonesByTier || [0, 0, 0, 0, 0];
+    const rows = STONE_TIERS.map(st => {
+      const cnt = arr[st.id] | 0;
+      const maxN = Math.floor(cnt / STONE_RATE);
+      return `<div class="stoneRow${st.id === 4 ? ' top' : ''}" data-tier="${st.id}" data-count="${cnt}" style="--sc:${st.color};--sg:${st.glow}">
+        <i class="stoneGem"></i>
+        <span class="stoneNm">${st.name}</span>
+        <b class="stoneCnt">${Game.comma(cnt)}</b>
+        ${st.id < 4 ? `<span class="stoneAct">
+          <button class="stoneBtn" data-act="combine" data-tier="${st.id}" ${cnt >= STONE_RATE ? '' : 'disabled'}>50개 합성 → ${STONE_TIERS[st.id + 1].short} 1</button>
+          ${maxN >= 2 ? `<button class="stoneBtn max" data-act="combineMax" data-tier="${st.id}">최대 ${maxN}회</button>` : ''}
+        </span>` : '<span class="stoneMax">최상위 등급</span>'}
+      </div>`;
+    }).join('');
+    return `<div class="stoneBox" id="stoneBox">
+      <div class="stBHead"><span class="wuSeal sm">石</span><span class="stBTitle">강화석 합성</span><em>50개 → 상위 1개 · 잡몹~보스 파밍</em></div>
+      <div class="stoneRows">${rows}</div>
+    </div>`;
+  }
+
+  /* ---------- v0.4.0 만물상 (테스트 모드 · 실제 결제 없음) ---------- */
+  const SHOP_PACKS = [
+    { id: 'pack1', name: '강호 입문 팩', price: '2.99', color: '#5fd36a', desc: '초반 강화를 단숨에 — 하급·중급 강화석과 냥 주머니', reward: '하급 강화석 100 · 중급 강화석 20 · 냥 5,000' },
+    { id: 'pack2', name: '전설 무인 팩', price: '6.99', color: '#c07bff', desc: '전설 무기 상자 1개와 상급·전설 강화석', reward: '전설 무기 상자 1 · 상급 강화석 30 · 전설 강화석 5' },
+    { id: 'pack3', name: '1~9화 풀버전 해금', price: '4.99', color: '#ffd84a', desc: '전 챕터 즉시 해금 + 칭호 「천하제일」', reward: '1~9화 즉시 해금 · 칭호 천하제일' }
+  ];
+  const TEST_CODE = 'TEST-PACK1';
+
+  function rateTableHTML() {
+    let rows = '';
+    for (let t = 1; t <= 15; t++) {
+      const st = STONE_TIERS[EN_TIER_IDX[t]], cnt = EN_COUNT[t], pc = EN_CHANCE[t];
+      rows += `<div class="raRow${t >= 10 ? ' hi' : ''}${t >= 13 ? ' hi2' : ''}" data-step="${t}" data-chance="${pc}"><span class="raLv">+${t}</span><span class="raBar"><i style="width:${pc}%"></i></span><b class="raPc">${pc}%</b><span class="raSt" style="color:${st.color}">${st.short} ×${cnt}</span></div>`;
+    }
+    return `<div class="raRows">${rows}</div>
+      <div class="raNote">※ 강화 실패 시 <b>장비 파괴 없음</b> — 냥과 강화석만 소모됩니다. 강화석 50개 합성 = 상위 1개. +10 이상부터 빛·오라·광륜이 단계별로 진화합니다.</div>`;
+  }
+
+  function shopBody(s) {
+    const codes = s.shopCodes || {};
+    const cards = SHOP_PACKS.map(p => {
+      const owned = !!codes[p.id];
+      return `<div class="shopCard${owned ? ' owned' : ''}" data-pack="${p.id}" style="--pc:${p.color}">
+        <div class="spBadge">출시 준비 중 · 실제 결제 안 됨</div>
+        <div class="spName">${p.name}</div>
+        <div class="spDesc">${p.desc}</div>
+        <div class="spReward"><span>구성</span><b>${p.reward}</b></div>
+        <button class="spBtn" data-act="shopBuy" data-pack="${p.id}" ${owned ? 'disabled' : ''}>${owned ? '해금 완료' : `$${p.price} 예정 · 구매 안내`}</button>
+      </div>`;
+    }).join('');
+    return `<div class="wuShop">
+      <div class="secTitle"><span><span class="wuSeal sm">商</span>만물상</span><em>테스트 모드 · 실제 결제 없음</em></div>
+      <div class="shopNote">무사업자 · $0 합법 구조 — 정식 출시 시 <b>Gumroad / itch.io</b>에서 결제한 뒤 받은 <b>해금 코드</b>를 입력해 지급받습니다. 지금은 테스트 모드 UI로만 동작하며 실제 결제·외부 상품 등록은 하지 않습니다.</div>
+      <div class="shopCards">${cards}</div>
+      <div class="codeBox">
+        <div class="cbHead"><span class="wuSeal sm">券</span><span class="cbTitle">해금 코드 입력</span><em>1회 사용 · localStorage 저장</em></div>
+        <div class="cbRow">
+          <input id="shopCodeInput" class="cbInput" type="text" placeholder="해금 코드 (예: TEST-PACK1)" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+          <button class="cbBtn" data-act="shopRedeem" id="shopRedeemBtn">해금</button>
+        </div>
+        <div class="cbHint">테스트 무료 코드: <b>TEST-PACK1</b> → 강호 입문 팩 지급 (하급 강화석 100 · 중급 20 · 냥 5,000 · 1회 한정)</div>
+      </div>
+      <div class="rateAcc${shopRatesOpen ? ' open' : ''}">
+        <button class="raHead" data-act="toggleRates" aria-expanded="${shopRatesOpen ? 'true' : 'false'}"><span class="wuSeal sm">率</span><span class="raTitle">강화 성공 확률표 (+1 ~ +15)</span><i class="raAr">▾</i></button>
+        <div class="raBody">${rateTableHTML()}</div>
+      </div>
+    </div>`;
+  }
+
+  function redeemCode(raw) {
+    const s = sv();
+    const code = String(raw == null ? '' : raw).toUpperCase().replace(/\s+/g, '');
+    if (!code) return { ok: false, why: '해금 코드를 입력하라' };
+    if (code !== TEST_CODE) return { ok: false, why: '유효하지 않은 해금 코드입니다.' };
+    if (!s.shopCodes || typeof s.shopCodes !== 'object') s.shopCodes = {};
+    if (s.shopCodes.pack1) return { ok: false, why: '이미 사용한 코드입니다 (1회 한정)' };
+    s.shopCodes.pack1 = Date.now();
+    Gear.addStones(s, 0, 100); Gear.addStones(s, 1, 20);
+    s.gold = (s.gold || 0) + 5000;
+    Game.persist();
+    UI.toast('테스트 해금 성공! 강호 입문 팩 지급(하급 강화석 100 · 중급 20 · 냥 5,000)');
+    snd('levelup'); try { Game.buzz([16, 40, 24]); } catch (e) { }
+    if (isOpen() && tab === 'shop') render();
+    return { ok: true, pack: 'pack1', grant: { pack1: true } };
+  }
+
+  function enhFx(success, it, r) {
+    if (!root) return;
+    const fx = document.createElement('div');
+    fx.className = 'enhFx ' + (success ? 'ok' : 'fail');
+    fx.innerHTML = `<i class="efFlash"></i><i class="efBurst"></i><i class="efRing"></i><div class="efTxt">${success ? `+${r.en} 강화 성공!` : '강화 실패…'}<em>${success ? `${r.chance}% 돌파` : '장비 파괴 없음 · 재료만 소모'}</em></div>`;
+    root.appendChild(fx);
+    setTimeout(() => { try { fx.remove(); } catch (e) { } }, 1250);
+  }
+
+  /* ============================================================
+     외형 오버레이 — 착용 장비 등급·강화·직업 재질에 따라 실시간 변화
+     ============================================================ */
+  function cloakSVG(it, g) {
+    const tier = Gear.enTier(it.en);
+    return `<svg class="ov ovCloak g${it.grade}" data-ov="cloak" data-grade="${it.grade}" viewBox="0 0 250 300" style="--gc:${g.color};--glow:${g.glow}" aria-hidden="true">
+      <defs><linearGradient id="clkG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${g.color}" stop-opacity=".95"/><stop offset=".5" stop-color="${g.glow}" stop-opacity=".82"/><stop offset="1" stop-color="${g.color}" stop-opacity=".3"/>
+      </linearGradient></defs>
+      <g class="clkSway">
+        <path class="clkB" d="M 150 92 C 192 126 216 196 238 258 C 204 250 174 258 148 266 C 158 212 152 146 132 102 Z" fill="url(#clkG)" opacity=".85"/>
+        <path class="clkA" d="M 98 94 C 60 128 36 194 20 262 C 56 250 92 258 120 268 C 104 214 108 148 130 102 Z" fill="url(#clkG)"/>
+        <path class="clkTrim" d="M 98 94 C 60 128 36 194 20 262 M 150 92 C 192 126 216 196 238 258" fill="none" stroke="${g.color}" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="clkLine" d="M 100 106 C 76 142 60 198 48 244 M 146 104 C 172 140 190 198 204 240" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>
+        ${it.grade >= 3 ? `<path class="clkDragon" d="M 118 150 C 100 164 92 190 94 214 C 104 200 112 188 126 180 M 140 150 C 158 166 168 188 168 214" fill="none" stroke="${g.glow}" stroke-width="1.8" stroke-dasharray="5 4"/>` : ''}
+      </g>
+    </svg>`;
+  }
+  function helmSVG(it, g) {
+    const tier = Gear.enTier(it.en);
+    return `<svg class="ov ovHelm g${it.grade}" data-ov="helm" data-grade="${it.grade}" viewBox="0 0 120 70" style="--gc:${g.color};--glow:${g.glow}" aria-hidden="true">
+      <defs><linearGradient id="hlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g.color}"/><stop offset="1" stop-color="${g.glow}"/></linearGradient></defs>
+      <g class="hlFloat">
+        ${it.grade >= 3 ? `<circle class="hlRays" cx="60" cy="32" r="30" fill="none" stroke="${g.glow}" stroke-width="1.2" stroke-dasharray="3 6"/>` : ''}
+        <ellipse class="hlHalo" cx="60" cy="31" rx="43" ry="11.5" fill="none" stroke="${g.color}" stroke-width="2.4" stroke-dasharray="7 5"/>
+        <ellipse class="hlHalo2" cx="60" cy="31" rx="33" ry="8" fill="none" stroke="${g.glow}" stroke-width="1.4"/>
+        <path class="hlCrown" d="M 33 37 L 39 12 L 51 25 L 60 2 L 69 25 L 81 12 L 87 37 Z" fill="url(#hlG)" stroke="${g.color}" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle class="hlGem" cx="60" cy="24" r="4.4" fill="#fff"/>
+        <circle cx="60" cy="24" r="7" fill="none" stroke="${g.color}" stroke-width="1" opacity=".8"/>
+      </g>
+    </svg>`;
+  }
+  function armorOv(it, g) {
+    const tier = Gear.enTier(it.en);
+    return `<div class="ov ovArmor g${it.grade}" data-ov="armor" data-grade="${it.grade}" style="--gc:${g.color};--glow:${g.glow}" aria-hidden="true">
+      <i class="arGlow"></i><i class="arMirror"></i>${it.grade >= 3 ? '<i class="arPlate"></i>' : ''}
+    </div>`;
+  }
+  function weaponOv(it, g, ck) {
+    const au = Gear.weaponAura(it, ck);
+    if (!au) return '';
+    const tier = Gear.enTier(it.en);
+    return `<div class="ov ovWeapon g${it.grade}" data-ov="weapon" data-grade="${it.grade}" style="--wc1:${au.c1};--wc2:${au.c2}" aria-hidden="true">
+      <i class="wpGlow"></i><i class="wpCore"></i>${it.grade >= 3 ? '<i class="wpSparks"></i>' : ''}${it.grade >= 4 ? '<i class="wpStorm"></i>' : ''}
+    </div>`;
+  }
+  function ringOv(it, g) {
+    const tier = Gear.enTier(it.en);
+    return `<div class="ov ovRing g${it.grade}" data-ov="ring" data-grade="${it.grade}" style="--gc:${g.color};--glow:${g.glow}" aria-hidden="true">
+      <i class="rgGem"></i>${it.grade >= 3 ? '<i class="rgGem2"></i>' : ''}${it.grade >= 4 ? '<i class="rgGem3"></i>' : ''}
+    </div>`;
+  }
+  function bootsSVG(it, g) {
+    const tier = Gear.enTier(it.en);
+    const spin = [6, 5, 3.8, 2.6, 1.6][it.grade] || 5;
+    return `<svg class="ov ovBoots g${it.grade}" data-ov="boots" data-grade="${it.grade}" viewBox="0 0 200 44" style="--boot:${g.color};--bootg:${g.glow};--spin:${spin}s" aria-hidden="true">
+      <ellipse class="btGlow" cx="100" cy="22" rx="86" ry="15" fill="none" stroke="${g.color}" stroke-width="5" opacity=".32"/>
+      <ellipse class="btRing" cx="100" cy="22" rx="86" ry="15" fill="none" stroke="${g.color}" stroke-width="2.2" stroke-dasharray="16 10"/>
+      <ellipse class="btRing2" cx="100" cy="22" rx="68" ry="11" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-dasharray="4 9"/>
+      ${it.grade >= 3 ? `<ellipse class="btRing3" cx="100" cy="22" rx="94" ry="18.5" fill="none" stroke="${g.glow}" stroke-width="1.4" stroke-dasharray="2 7"/>` : ''}
+    </svg>`;
+  }
+
+  /* ---------- 장착 슬롯 카드 (양옆 6칸) ---------- */
+  function slotCard(sl, it, ck) {
+    if (!it) return `<div class="eqCard empty" data-slot="${sl.key}" style="--gc:#8a949a;--glow:#8a949a">
+      <span class="eqSeal">${sl.hanja}</span><span class="eqEn dim">+0</span>
+      <span class="eqIcon"><span class="ghost">＋</span></span>
+      <span class="eqName">${sl.name}</span><span class="eqMeta">비어 있음</span></div>`;
+    const g = Gear.gradeOf(it);
+    const bad = sl.key === 'weapon' && it.cls && it.cls !== ck;
+    const en = it.en || 0, tier = Gear.enTier(en);
+    const mat = sl.key === 'weapon' ? (it.cls || ck) : '';
+    return `<button class="eqCard g${it.grade} t${tier}${bad ? ' bad' : ''}" data-act="detail" data-uid="${it.uid}" data-slot="${sl.key}" data-grade="${it.grade}" data-en="${en}"${mat ? ` data-mat="${mat}"` : ''} style="--gc:${g.color};--glow:${g.glow}">
+      <span class="eqSeal">${sl.hanja}</span>
+      <span class="eqEn${en >= 7 ? ' hi' : ''}">+${en}</span>
+      <span class="eqIcon">${Art.icon(sl.icon, g.color)}</span>
+      <span class="eqName">${esc(it.name)}</span>
+      <span class="eqMeta"><b>${g.name}</b>${it.cls ? ' · ' + CLASSES[it.cls].name : ''}</span>
+    </button>`;
+  }
+
+  /* ============================================================
+     장비 탭 — 무고(武庫) 페이퍼돌
+     ============================================================ */
   function gearBody(s) {
-    const ck = clsKey();
+    const ck = clsKey(), gd = gender(), c = CLASSES[ck];
     const tot = Gear.totals(s, ck);
     const gPow = Gear.powerOf(tot), mPow = Gear.manualRating(s);
-    const eqCards = GEAR_SLOTS.map(sl => {
-      const it = Gear.eqItem(s, sl.key);
-      if (!it) return `<div class="eqCard empty" style="--gc:#77828a;--glow:#77828a">
-        <div class="eqTop"><span class="eqSlot">${sl.name}</span><span class="eqEn dim">+0</span></div>
-        <div class="eqIcon"><span class="ghost">＋</span></div>
-        <div class="eqName">비어 있음</div><div class="eqMeta">장비 없음</div></div>`;
-      const g = Gear.gradeOf(it);
-      const bad = sl.key === 'weapon' && it.cls && it.cls !== ck;
-      return `<button class="eqCard g${it.grade}${bad ? ' bad' : ''}" data-act="detail" data-uid="${it.uid}" style="--gc:${g.color};--glow:${g.glow}">
-        <div class="eqTop"><span class="eqSlot">${sl.name}</span><span class="eqEn">+${it.en || 0}</span></div>
-        <div class="eqIcon">${Art.icon(sl.icon, g.color)}</div>
-        <div class="eqName">${esc(it.name)}</div>
-        <div class="eqMeta"><b>${g.name}</b>${it.cls ? ' · ' + CLASSES[it.cls].name : ''}</div>
-      </button>`;
+
+    /* ---------- 착용 상태 ---------- */
+    const eq = {};
+    GEAR_SLOTS.forEach(sl => { eq[sl.key] = Gear.eqItem(s, sl.key); });
+    const valid = it => !!(it && !(it.slot === 'weapon' && it.cls && it.cls !== ck));
+    const eqValid = GEAR_SLOTS.map(sl => eq[sl.key]).filter(valid);
+    const auraGrade = eqValid.length ? Math.max.apply(null, eqValid.map(it => it.grade)) : -1;
+    const aura = auraGrade >= 0 ? GEAR_GRADES[auraGrade] : { color: '#6f7a82', glow: '#39434a', name: '없음' };
+    const heroTier = eqValid.reduce((m, it) => Math.max(m, Gear.enTier(it.en)), 0);
+    const enSum = eqValid.reduce((a, it) => a + (it.en || 0), 0);
+    const matCls = {
+      sword: ['#9fb4bf', '#7ff0c8', '#bfe3ff', '#ffd166', '#ff8a6a'],
+      mage: ['#9a8f86', '#ff9a4a', '#c07bff', '#ffcf4a', '#ff5a3a'],
+      archer: ['#9aa8b4', '#d7e6f2', '#58d6c0', '#9fe8ff', '#ffd84a'],
+      summon: ['#a8988a', '#e7d4a8', '#b07bff', '#e08ad0', '#ff6ad5']
+    };
+    const wIt = valid(eq.weapon) ? eq.weapon : null;
+    const matMain = wIt ? (matCls[wIt.cls || ck] || matCls.sword)[wIt.grade] : (matCls[ck] || matCls.sword)[2];
+
+    /* ---------- 페이퍼돌 룸 ---------- */
+    const gSuffix = gd === 'f' ? '_f' : '';
+    const slotOf = k => GEAR_SLOTS.find(x => x.key === k);
+    const leftCol = ['weapon', 'ring'].map(k => slotCard(slotOf(k), valid(eq[k]) ? eq[k] : (eq[k] && k !== 'weapon' ? eq[k] : null), ck)).join('');
+    const rightCol = ['helm', 'armor', 'cloak', 'boots'].map(k => slotCard(slotOf(k), eq[k], ck)).join('');
+
+    const room = `<div class="pdRoom g${auraGrade < 0 ? 0 : auraGrade} enT${heroTier}" id="pdRoom" data-aura="${auraGrade}" data-aura-color="${aura.color}" data-hero-tier="${heroTier}" data-cls="${ck}" data-gender="${gd}" style="--aura:${aura.color};--aurag:${aura.glow};--mat:${matMain}">
+      <i class="pdCorner tl"></i><i class="pdCorner tr"></i><i class="pdCorner bl"></i><i class="pdCorner br"></i>
+      <div class="pdStorm" aria-hidden="true"></div>
+      <div class="pdPillar" aria-hidden="true"></div>
+      <div class="pdRuneRing" aria-hidden="true"></div>
+      <div class="pdRuneRing2" aria-hidden="true"></div>
+      <div class="pdStars" aria-hidden="true"></div>
+      <div class="pdLightning" aria-hidden="true"></div>
+      <div class="pdEmbers" aria-hidden="true"></div>
+      <svg class="pdThreads" viewBox="0 0 420 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="pdGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f3c96b" stop-opacity=".25"/><stop offset=".5" stop-color="#ffe6a4" stop-opacity=".95"/><stop offset="1" stop-color="#f3c96b" stop-opacity=".2"/>
+        </linearGradient></defs>
+        <path d="M 100 63 C 130 63 136 168 162 176"/>
+        <path d="M 100 203 C 128 203 146 198 174 196"/>
+        <path d="M 320 43 C 290 43 262 56 218 64"/>
+        <path d="M 320 114 C 288 114 256 122 222 128"/>
+        <path d="M 320 185 C 292 175 270 126 242 98"/>
+        <path d="M 320 256 C 294 262 258 270 238 270"/>
+        <circle class="pdAnchor" cx="162" cy="176" r="3"/><circle class="pdAnchor" cx="174" cy="196" r="3"/>
+        <circle class="pdAnchor" cx="218" cy="64" r="3"/><circle class="pdAnchor" cx="222" cy="128" r="3"/>
+        <circle class="pdAnchor" cx="242" cy="98" r="3"/><circle class="pdAnchor" cx="238" cy="270" r="3"/>
+      </svg>
+      <div class="pdCol left">${leftCol}</div>
+      <div class="pdHero" data-cls="${ck}" data-gender="${gd}">
+        <div class="pdHalo"></div>
+        <div class="pdHaloRing"></div>
+        ${eq.cloak ? cloakSVG(eq.cloak, Gear.gradeOf(eq.cloak)) : ''}
+        <img class="pdHeroImg" id="pdHeroImg" src="assets/hero_${ck}${gSuffix}.png" alt="${c.name} ${gd === 'f' ? '여' : '남'} 무인" draggable="false">
+        ${eq.armor ? armorOv(eq.armor, Gear.gradeOf(eq.armor)) : ''}
+        ${wIt ? weaponOv(wIt, Gear.gradeOf(wIt), ck) : ''}
+        ${eq.helm ? helmSVG(eq.helm, Gear.gradeOf(eq.helm)) : ''}
+        ${eq.ring ? ringOv(eq.ring, Gear.gradeOf(eq.ring)) : ''}
+        <div class="pdFeet"></div>
+        ${eq.boots ? bootsSVG(eq.boots, Gear.gradeOf(eq.boots)) : ''}
+      </div>
+      <div class="pdCol right">${rightCol}</div>
+    </div>`;
+
+    /* ---------- 능력치 패널 ---------- */
+    const statRow = (lb, base, add) => {
+      const pct = Math.max(6, Math.min(100, Math.round(base * 62 + add * 1.25)));
+      return `<div class="stRow"><span class="stLb">${lb}</span><span class="stBar"><i style="width:${pct}%"></i></span><b>+${add.toFixed(1)}%</b></div>`;
+    };
+    const eqList = GEAR_SLOTS.map(sl => {
+      const it = eq[sl.key];
+      if (!it) return `<div class="stEq empty"><span>${sl.name}</span><b>비어 있음</b></div>`;
+      const g = Gear.gradeOf(it), bad = sl.key === 'weapon' && it.cls && it.cls !== ck;
+      return `<div class="stEq${bad ? ' bad' : ''}" style="--gc:${g.color}"><span>${sl.name}</span><b>${esc(it.name)}${(it.en || 0) > 0 ? ' +' + it.en : ''}</b><em>${g.name}</em></div>`;
     }).join('');
 
+    const doll = `<div class="wuDoll">
+      <div class="pdBar">
+        <div class="powerStrip">
+          <div class="psMain"><span>戰力 · 전투력</span><b>${Game.comma(gPow + mPow)}</b></div>
+          <div class="psSide">
+            <div>장비 <b>${Game.comma(gPow)}</b> + 비급 <b>${Game.comma(mPow)}</b> · <b>${c.name}</b> · ${gd === 'f' ? '女 여' : '男 남'}</div>
+            <div>오라 <b style="color:${aura.color}">${auraGrade >= 0 ? aura.name : '없음'}</b> · 착용 <b>${eqValid.length}/6</b> · 강화 <b>+${enSum}</b></div>
+          </div>
+        </div>
+        ${genderSegHTML(gd, 'pdGen', 'bagGenderSeg')}
+      </div>
+      ${room}
+    </div>`;
+
+    const stats = `<section class="wuStats">
+      <div class="stHead"><span class="wuSeal sm">力</span><span class="stTitle">무인 능력</span><em>${c.hanja} ${c.name} · ${gd === 'f' ? '女 여' : '男 남'}</em></div>
+      <div class="stCompact">공격 <b>+${tot.atk.toFixed(1)}%</b> · 생명 <b>+${tot.hp.toFixed(1)}%</b> · 치명 <b>+${tot.crit.toFixed(1)}%</b> · 이동 <b>+${tot.spd.toFixed(1)}%</b></div>
+      <div class="stRows">
+        ${statRow('공격력', c.stats.atk, tot.atk)}
+        ${statRow('생명력', c.stats.hp, tot.hp)}
+        ${statRow('치명타 확률', c.stats.crit, tot.crit)}
+        ${statRow('이동 속도', c.stats.spd, tot.spd)}
+      </div>
+      <div class="stFoot">
+        <div class="stFootT">착용 여섯 칸 <em>등급 · 강화</em></div>
+        ${eqList}
+        <div class="stAura"><span>발밑 오라</span><b style="color:${aura.color}">${auraGrade >= 0 ? aura.name : '없음'}</b><span>강화 합계</span><b>+${enSum}</b></div>
+      </div>
+    </section>`;
+
+    /* ---------- 보관함 아이콘 격자 ---------- */
     let items = s.inventory.slice();
     if (gFilter !== 'all') items = items.filter(it => it.grade === Number(gFilter));
     items.sort((a, b) => {
@@ -6192,44 +7381,46 @@ const Bag = (() => {
     const chips = [`<button class="fchip ${gFilter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">전체 <i>${s.inventory.length}</i></button>`]
       .concat(GEAR_GRADES.map(g => `<button class="fchip ${gFilter === String(g.id) ? 'on' : ''}" data-act="filter" data-f="${g.id}"${gFilter === String(g.id) ? '' : ` style="color:${g.color}"`}>${g.name} <i>${cnt[g.id] || 0}</i></button>`)).join('');
 
-    const rows = items.map(it => {
+    const cells = items.map(it => {
       const g = Gear.gradeOf(it), sl = Gear.slotOf(it);
       const eqd = Gear.isEquipped(s, it.uid);
-      return `<button class="gRow g${it.grade}${eqd ? ' eq' : ''}" data-act="detail" data-uid="${it.uid}" style="--gc:${g.color};--glow:${g.glow}">
-        <div class="gIc">${Art.icon(sl.icon, g.color)}</div>
-        <div class="gInfo">
-          <div class="gNm">${esc(it.name)}${(it.en || 0) > 0 ? `<span class="en">+${it.en}</span>` : ''}</div>
-          <div class="gSub"><b>${g.name}</b> · ${sl.name}${it.cls ? ' · ' + CLASSES[it.cls].name : ''}</div>
-          <div class="gStat">${Gear.statLine(it)}</div>
-        </div>
-        <div class="gSide">${cmpHTML(s, it, ck)}</div>
+      const bad = it.slot === 'weapon' && it.cls && it.cls !== ck;
+      const eqIt = Gear.eqItem(s, it.slot);
+      const p = Gear.itemPower(it), ep = eqIt ? Gear.itemPower(eqIt) : 0;
+      const stronger = !eqd && !bad && (!eqIt || p > ep);
+      const en = it.en || 0, tier = Gear.enTier(en);
+      const mat = it.slot === 'weapon' ? (it.cls || ck) : '';
+      const matHex = it.slot === 'weapon' ? (matCls[it.cls || ck] || matCls.sword)[it.grade] : g.color;
+      const mark = eqd ? '<span class="icMark eq">착</span>' : bad ? '<span class="icMark bad">전용</span>' : stronger ? '<span class="icMark up">↑</span>' : '';
+      return `<button class="icCell g${it.grade} t${tier}${eqd ? ' eq' : ''}${bad ? ' bad' : ''}" data-act="detail" data-uid="${it.uid}" data-grade="${it.grade}" data-en="${en}"${mat ? ` data-mat="${mat}"` : ''} style="--gc:${g.color};--glow:${g.glow};--mat:${matHex}" aria-label="${esc(it.name)} ${g.name} +${en}">
+        <span class="icEn${en > 0 ? '' : ' dim'}${en >= 7 ? ' hi' : ''}">+${en}</span>
+        <span class="icIc">${Art.icon(sl.icon, g.color)}</span>
+        <span class="icNm">${esc(it.name)}</span>
+        ${mark}
       </button>`;
     }).join('');
 
     const trash = Gear.trashCount(s);
-    return `
-    <div class="powerStrip">
-      <div class="psMain"><span>전투력</span><b>${Game.comma(gPow + mPow)}</b></div>
-      <div class="psSide">
-        <div>장비 <b>${Game.comma(gPow)}</b> + 비급 <b>${Game.comma(mPow)}</b> · ${CLASSES[ck].name}</div>
-        <div>공격 <b>+${tot.atk.toFixed(1)}%</b> · 생명 <b>+${tot.hp.toFixed(1)}%</b> · 치명 <b>+${tot.crit.toFixed(1)}%</b> · 이동 <b>+${tot.spd.toFixed(1)}%</b></div>
+    const inv = `<section class="wuInv">
+      <div class="secTitle"><span><span class="wuSeal sm">兵</span>무고 보관함</span><em>${items.length}종 · 초록 ↑ = 착용보다 강함</em></div>
+      <div class="filterRow">
+        <div class="fchips">${chips}</div>
+        <button class="sortBtn" data-act="sort">${gSort === 'grade' ? '등급순 ⇅' : '전투력순 ⇅'}</button>
       </div>
-    </div>
-    <div class="secTitle"><span>장착 중인 6슬롯</span><em>카드를 눌러 강화 · 분해</em></div>
-    <div class="eqGrid">${eqCards}</div>
-    <div class="actRow">
-      <button class="abtn gold" data-act="autoequip">원탭 최강 장착</button>
-      <button class="abtn${trash ? '' : ' off'}" data-act="trash" ${trash ? '' : 'disabled'}>하품 일괄 분해${trash ? ` <i>${trash}</i>` : ''}</button>
-    </div>
-    <div class="secTitle"><span>보유 장비</span><em>${items.length}종 · 초록 ↑ = 착용보다 강함</em></div>
-    <div class="filterRow">
-      <div class="fchips">${chips}</div>
-      <button class="sortBtn" data-act="sort">${gSort === 'grade' ? '등급순 ⇅' : '전투력순 ⇅'}</button>
-    </div>
-    <div class="gearList">${rows || '<div class="emptyNote">이 등급의 보유 장비가 없다 — 정예·중간보스·보스를 잡아 보물상자를 얻어라</div>'}</div>`;
+      <div class="icGrid" id="icGrid">${cells || '<div class="emptyNote">이 등급의 보유 장비가 없다 — 정예·중간보스·보스를 잡아 보물상자를 얻어라</div>'}</div>
+      ${stoneBoxHTML(s)}
+      <div class="actBar">
+        <button class="abtn gold" data-act="autoequip"><span class="abSeal">裝</span>원탭 최강 장착</button>
+        <button class="abtn${trash ? '' : ' off'}" data-act="trash" ${trash ? '' : 'disabled'}><span class="abSeal">碎</span>하품 일괄 분해${trash ? ` <i>${trash}</i>` : ''}</button>
+      </div>
+    </section>`;
+
+    return `${inv}${doll}${stats}`;
   }
 
-  /* ---------- 비급함 탭 ---------- */
+  /* ============================================================
+     비급함(秘笈) — 두루마리 4칸 + 고서 비급 카드
+     ============================================================ */
   function manualsBody(s) {
     const eqs = s.equippedManuals || [];
     const slots = [];
@@ -6237,14 +7428,14 @@ const Bag = (() => {
       const id = eqs[i];
       if (id && SKILLS[id]) {
         const d = SKILLS[id], gc = GRADES[d.grade], lv = s.ownedManuals[id] || 1;
-        slots.push(`<button class="mSlot g${d.grade}" data-act="manual" data-id="${id}" style="--gc:${gc.color};--glow:${gc.color}">
-          <div class="msTop"><span class="msLv">Lv.${lv}</span><span class="msGr">${gc.name}</span></div>
-          <div class="msIc">${Art.icon(d.icon, gc.color)}</div>
-          <div class="msName">${esc(d.name)}</div>
-          <div class="msHan">${esc(d.hanja || '')}</div>
+        slots.push(`<button class="mSlot g${d.grade}" data-act="manual" data-id="${id}" data-grade="${d.grade}" style="--gc:${gc.color};--glow:${gc.color}">
+          <span class="msTop"><span class="msLv">Lv.${lv}</span><span class="msGr">${gc.name}</span></span>
+          <span class="msIc">${Art.icon(d.icon, gc.color)}</span>
+          <span class="msName">${esc(d.name)}</span>
+          <span class="msHan">${esc(d.hanja || '')}</span>
         </button>`);
       } else {
-        slots.push(`<div class="mSlot empty"><div class="msTop"><span class="msLv">${i + 1}칸</span></div><div class="msIc"><span class="ghost">＋</span></div><div class="msName">빈 비급 칸</div><div class="msHan">—</div></div>`);
+        slots.push(`<div class="mSlot empty"><span class="msTop"><span class="msLv">${i + 1}권</span></span><span class="msIc"><span class="ghost">＋</span></span><span class="msName">빈 두루마리</span><span class="msHan">—</span></div>`);
       }
     }
     const all = Object.keys(s.ownedManuals).filter(id => SKILLS[id] && s.ownedManuals[id] > 0);
@@ -6264,24 +7455,27 @@ const Bag = (() => {
     const rows = list.map(id => {
       const d = SKILLS[id], gc = GRADES[d.grade], lv = s.ownedManuals[id] || 1;
       const on = eqs.indexOf(id) >= 0;
-      return `<button class="mmRow g${d.grade}${on ? ' on' : ''}" data-act="manual" data-id="${id}" style="--gc:${gc.color};--glow:${gc.color}">
-        <div class="mmIc">${Art.icon(d.icon, gc.color)}</div>
-        <div class="mmInfo">
-          <div class="mmNm">${esc(d.name)}<span class="mmLv">Lv.${lv}</span>${on ? '<span class="mmTag">장착 중</span>' : ''}</div>
-          <div class="mmSub"><b>${gc.name}</b> · ${esc(d.hanja || '')}${lv >= 5 ? ' · 최대 숙련' : ''}</div>
-          <div class="mmDesc">${d.desc(lv)}</div>
-        </div>
-        <div class="mmAr">›</div>
+      return `<button class="mmRow book g${d.grade}${on ? ' on' : ''}" data-act="manual" data-id="${id}" data-grade="${d.grade}" style="--gc:${gc.color};--glow:${gc.color}">
+        <span class="bookSpine" aria-hidden="true"></span>
+        <span class="mmIc">${Art.icon(d.icon, gc.color)}</span>
+        <span class="mmInfo">
+          <span class="mmNm">${esc(d.name)}<span class="mmLv">Lv.${lv}</span>${on ? '<span class="mmTag">장착</span>' : ''}</span>
+          <span class="mmSub"><b>${gc.name}</b> · ${esc(d.hanja || '')}${lv >= 5 ? ' · 최대 숙련' : ''}</span>
+          <span class="mmDesc">${d.desc(lv)}</span>
+        </span>
+        <span class="mmAr">›</span>
       </button>`;
     }).join('');
 
     return `
-    <div class="secTitle"><span>장착 중인 비급</span><em>${eqs.length} / 4칸 · ${inRun() ? '전투 중 교체 가능' : '출전 시 적용'}</em></div>
-    <div class="mSlots">${slots.join('')}</div>
-    <div class="mHint">${inRun() ? '전투 중 교체 — 비급함을 닫는 순간 무공과 스탯에 바로 반영된다' : '장착한 비급은 다음 출전 때 시작 무공으로 적용된다 · 비급 상자는 정예·보스가 떨군다'}</div>
-    <div class="secTitle"><span>보유 비급 <small>원작 9등급</small></span><em>${list.length}종 · 탭하여 장착 · 교체</em></div>
-    <div class="filterRow"><div class="fchips">${chips}</div></div>
-    <div class="manualList">${rows || '<div class="emptyNote">이 등급의 비급이 없다 — 전투 중 비급 상자(푸른 상자)를 획득하라</div>'}</div>`;
+    <div class="wuMan">
+      <div class="secTitle"><span><span class="wuSeal sm">卷</span>장착 중인 비급 두루마리</span><em>${eqs.length} / 4권 · ${inRun() ? '전투 중 교체 가능' : '출전 시 적용'}</em></div>
+      <div class="mSlots">${slots.join('')}</div>
+      <div class="mHint">${inRun() ? '전투 중 교체 — 비급함을 닫는 순간 무공과 스탯에 바로 반영된다' : '장착한 비급은 다음 출전 때 시작 무공으로 적용된다 · 비급 상자는 정예·보스가 떨군다'}</div>
+      <div class="secTitle"><span><span class="wuSeal sm">書</span>보유 비급 고서 <small>원작 9등급</small></span><em>${list.length}종 · 탭하여 장착 · 교체</em></div>
+      <div class="filterRow"><div class="fchips">${chips}</div></div>
+      <div class="manualList">${rows || '<div class="emptyNote">이 등급의 비급이 없다 — 전투 중 비급 상자(푸른 상자)를 획득하라</div>'}</div>
+    </div>`;
   }
 
   /* ---------- 장비 상세 카드 ---------- */
@@ -6297,7 +7491,8 @@ const Bag = (() => {
     const clsOk = !(it.slot === 'weapon' && it.cls && it.cls !== ck);
     const ce = Gear.canEnhance(s, it), cost = Gear.enhanceCost(it);
     const rf = Gear.refund(it);
-    const en = it.en || 0;
+    const en = it.en || 0, tier = Gear.enTier(en);
+    const mat = Gear.materialOf(it, ck);
     const statRows = Object.keys(st).map(k => {
       const add = Math.round((st[k] - base[k]) * 10) / 10;
       return `<div class="mStat"><span>${GEAR_STAT_LABEL[k]}${en > 0 ? ` <i>강화 +${add}%</i>` : ''}</span><b>+${st[k]}%</b></div>`;
@@ -6312,9 +7507,15 @@ const Bag = (() => {
     let eqWhy = '';
     if (!clsOk) eqWhy = CLASSES[it.cls].name + ' 전용 무기다';
     else if (isEq) eqWhy = '이미 착용 중';
+    const tierName = tier >= 15 ? '초신성 오색 빛기둥 +15' : tier >= 14 ? '천백 신광·별빛 궤도 +14' : tier >= 13 ? '진홍·황금 화염 폭풍 +13'
+      : tier >= 12 ? '황금 용오라·이중 진법 링 +12' : tier >= 11 ? '자수정 광채·상승 불티 +11' : tier >= 10 ? '청금빛 발광·회전 광륜 +10'
+      : tier >= 7 ? '회전 금빛 링·발광 오라 +7' : tier >= 4 ? '펄스 광채·미세 불티 +4' : '기본 재질 광택';
+    const stTier = STONE_TIERS[cost.tier];
+    const haveSt = (s.stonesByTier && s.stonesByTier[cost.tier]) || 0;
+    const lack = haveSt < cost.count;
     return `<div class="bagModal">
       <div class="backdrop" data-act="closedetail"></div>
-      <div class="mCard g${it.grade}" style="--gc:${g.color};--glow:${g.glow}">
+      <div class="mCard wuCard g${it.grade} t${tier}" data-grade="${it.grade}" data-en="${en}" style="--gc:${g.color};--glow:${g.glow}">
         <div class="mHead">
           <div class="mIcon">${Art.icon(sl.icon, g.color)}</div>
           <div class="mTitle">
@@ -6324,12 +7525,18 @@ const Bag = (() => {
           </div>
           <button class="mClose" data-act="closedetail" aria-label="닫기">✕</button>
         </div>
+        <div class="mMat"><span>재질</span><b>${esc(mat)}</b><em>${tierName}</em></div>
         <div class="mStats">${statRows}</div>
         ${cmp}
-        <div class="mCost">강화 +${en} → +${Math.min(12, en + 1)} · 냥 <b>${Game.comma(cost.gold)}</b>${cost.stones ? ' · 강화석 <b>' + cost.stones + '</b>' : ''} <span>${en >= 7 ? '강화 +1당 스탯 +8%' : '강화 +7부터 강화석 필요 · +1당 스탯 +8%'}</span></div>
+        <div class="mCost mEnBox${en >= GEAR_MAX_EN ? ' maxed' : ''}">
+          <div class="mEnLine"><span>강화 <b>+${en}</b> → <b>+${Math.min(GEAR_MAX_EN, en + 1)}</b></span><em class="mChance${cost.chance >= 60 ? ' good' : cost.chance >= 30 ? ' mid' : ' low'}">성공 확률 ${en >= GEAR_MAX_EN ? '—' : cost.chance + '%'}</em></div>
+          ${en >= GEAR_MAX_EN ? '<div class="mEnReq">최종 강화 <b>+15</b> 달성 — 더 올릴 수 없다</div>' : `<div class="mEnReq">냥 <b>${Game.comma(cost.gold)}</b> · <b style="color:${stTier.color}">${stTier.name}</b> <b class="${lack ? 'lack' : ''}">${haveSt} / ${cost.count}</b>${lack ? ' <i class="lackTag">부족</i>' : ''}</div>`}
+          <span>실패 시 장비 파괴 없음 · 재료만 소모 · 강화 +1당 스탯 +8% · 강화석 50개 = 상위 1개 합성</span>
+        </div>
         <div class="mBtns">
           <button class="btn primary" data-act="equip" ${isEq || !clsOk ? 'disabled' : ''}>${isEq ? '착용 중' : eq ? '교체 착용' : '착용'}${eqWhy ? ` <span class="cost">${eqWhy}</span>` : ''}</button>
-          <button class="btn ghost" data-act="enhance" ${ce.ok ? '' : 'disabled'}>+${Math.min(12, en + 1)} 강화 <span class="cost">냥 ${Game.comma(cost.gold)}${cost.stones ? ' · 강화석 ' + cost.stones : ''}${ce.ok ? '' : ' · ' + ce.why}</span></button>
+          ${isEq ? '<button class="btn ghost" data-act="unequip">착용 해제 <span class="cost">능력치 · 외형이 즉시 되돌아간다</span></button>' : ''}
+          <button class="btn ghost enhBtn" data-act="enhance" ${ce.ok ? '' : 'disabled'}>${en >= GEAR_MAX_EN ? '최대 강화 +15' : `+${Math.min(GEAR_MAX_EN, en + 1)} 강화 (${cost.chance}%)`} <span class="cost">${en >= GEAR_MAX_EN ? '완성' : `성공 확률 ${cost.chance}% · 냥 ${Game.comma(cost.gold)} · ${stTier.short} 강화석 ${cost.count}개${ce.ok ? '' : ' · ' + ce.why}`}</span></button>
           <button class="btn ghost danger" data-act="disassemble" ${isEq ? 'disabled' : ''}>분해 <span class="cost">냥 +${rf.gold} · 강화석 +${rf.stones}${isEq ? ' · 착용 중 분해 불가' : ''}</span></button>
           <button class="btn ghost" data-act="closedetail">닫기</button>
         </div>
@@ -6347,21 +7554,21 @@ const Bag = (() => {
     const cd = d.cd && d.cd[Math.max(0, Math.min(4, lv - 1))] || 0;
     let body = '';
     if (equipped) {
-      body = `<div class="mNote">${slotIdx + 1}번째 칸에 장착 중 · ${run ? '전투 중 — 해제하면 즉시 빠진다' : '다음 출전부터 적용된다'}</div>
+      body = `<div class="mNote">${slotIdx + 1}번째 두루마리에 장착 중 · ${run ? '전투 중 — 해제하면 즉시 빠진다' : '다음 출전부터 적용된다'}</div>
         <button class="btn ghost danger" data-act="munequip">해제하기 <span class="cost">${run ? '닫는 즉시 반영' : ''}</span></button>`;
     } else if (!full) {
       body = `<div class="mNote">${run ? '전투 중 — 장착하면 닫는 즉시 무공에 더해진다' : '장착하면 다음 출전 때부터 시작 무공에 더해진다'}</div>
-        <button class="btn primary" data-act="mequip">장착하기 <span class="cost">${eqs.length + 1}번째 칸</span></button>`;
+        <button class="btn primary" data-act="mequip">장착하기 <span class="cost">${eqs.length + 1}번째 두루마리</span></button>`;
     } else {
-      body = `<div class="mNote">비급 칸이 가득 찼다 — 바꿔 넣을 비급을 고르라</div>
+      body = `<div class="mNote">비급 두루마리가 가득 찼다 — 바꿔 넣을 비급을 고르라</div>
         <div class="swapRow">${eqs.map((eid, i) => {
           const ed = SKILLS[eid], eg = GRADES[ed.grade];
-          return `<button class="swapBtn" data-act="mreplace" data-old="${eid}" style="--gc:${eg.color}"><span class="swI">${Art.icon(ed.icon, eg.color)}</span><span class="swT"><b>${esc(ed.name)}</b><i>${eg.name} · ${i + 1}번째 칸</i></span></button>`;
+          return `<button class="swapBtn" data-act="mreplace" data-old="${eid}" style="--gc:${eg.color}"><span class="swI">${Art.icon(ed.icon, eg.color)}</span><span class="swT"><b>${esc(ed.name)}</b><i>${eg.name} · ${i + 1}번째 두루마리</i></span></button>`;
         }).join('')}</div>`;
     }
     return `<div class="bagModal">
       <div class="backdrop" data-act="mclosed"></div>
-      <div class="mCard g${d.grade}" style="--gc:${gc.color};--glow:${gc.color}">
+      <div class="mCard wuCard mBook g${d.grade}" style="--gc:${gc.color};--glow:${gc.color}">
         <div class="mHead">
           <div class="mIcon">${Art.icon(d.icon, gc.color)}</div>
           <div class="mTitle">
@@ -6386,7 +7593,14 @@ const Bag = (() => {
     const act = t.dataset.act;
     const s = sv();
     if (act === 'close') { close(); return; }
-    if (act === 'tab') { tab = t.dataset.tab === 'manuals' ? 'manuals' : 'gear'; detailUid = null; detailMid = null; snd('ui'); render(); return; }
+    if (act === 'tab') { tab = t.dataset.tab === 'manuals' ? 'manuals' : t.dataset.tab === 'shop' ? 'shop' : 'gear'; detailUid = null; detailMid = null; snd('ui'); render(); return; }
+    if (act === 'gender') {
+      const g = t.dataset.g === 'f' ? 'f' : 'm';
+      if (s.gender === g) return;
+      Game.setGender(g);
+      if (inRun()) Game.onLoadoutChanged();
+      snd('ui'); render(); return;
+    }
     if (act === 'filter') { gFilter = t.dataset.f; render(); return; }
     if (act === 'mfilter') { mFilter = t.dataset.f; render(); return; }
     if (act === 'sort') { gSort = gSort === 'grade' ? 'power' : 'grade'; render(); return; }
@@ -6406,7 +7620,7 @@ const Bag = (() => {
     if (act === 'trash') {
       const r = Gear.disassembleTrash(s);
       Game.persist();
-      if (r.n) { UI.toast(`하품 ${r.n}종 분해 · 냥 +${Game.comma(r.gold)} · 강화석 +${r.stones}`); snd('coin'); }
+      if (r.n) { UI.toast(`하품 ${r.n}종 분해 · 냥 +${Game.comma(r.gold)} · 하급 강화석 +${r.stones}`); snd('coin'); }
       else { UI.toast('분해할 하품 장비가 없다'); snd('back'); }
       render(); return;
     }
@@ -6419,21 +7633,65 @@ const Bag = (() => {
       UI.toast(it.name + (r.prev ? ' (교체 착용)' : ' 착용') + (inRun() ? ' · 즉시 반영' : ''));
       snd('levelup'); render(); return;
     }
+    if (act === 'unequip') {
+      const it = s.inventory.find(x => x.uid === detailUid); if (!it) return;
+      const r = Gear.unequip(s, it.slot);
+      if (!r.ok) { UI.toast(r.why); snd('back'); return; }
+      Game.persist();
+      if (inRun()) Game.onLoadoutChanged();
+      UI.toast(`${it.name} 착용 해제${inRun() ? ' · 즉시 반영' : ''}`);
+      snd('coin'); render(); return;
+    }
     if (act === 'enhance') {
       const it = s.inventory.find(x => x.uid === detailUid); if (!it) return;
       const r = Gear.enhance(s, it);
       if (!r.ok) { UI.toast(r.why); snd('back'); return; }
       Game.persist();
       if (inRun()) Game.onLoadoutChanged();
-      UI.toast(`강화 성공 · ${it.name} +${it.en}`);
-      snd('awaken'); render(); return;
+      render();
+      enhFx(r.success, it, r);
+      if (r.success) {
+        UI.toast(`강화 성공! ${it.name} +${r.en} (${r.chance}% 돌파)`);
+        snd('awaken'); try { Game.buzz([16, 40, 24]); } catch (e) { }
+      } else {
+        UI.toast(`강화 실패… ${it.name} +${r.target} (${r.chance}%) — 장비 파괴 없음 · 재료만 소모`);
+        snd('back'); try { Game.buzz(45); } catch (e) { }
+      }
+      return;
     }
+    if (act === 'combine') {
+      const tier = Number(t.dataset.tier);
+      const r = Gear.combineStones(s, tier, 1);
+      if (!r.ok) { UI.toast(r.why); snd('back'); return; }
+      Game.persist();
+      UI.toast(`${STONE_TIERS[r.from].short} ${STONE_RATE}개 합성 → ${STONE_TIERS[r.to].name} +${r.n}`);
+      snd('coin'); render(); return;
+    }
+    if (act === 'combineMax') {
+      const tier = Number(t.dataset.tier);
+      const r = Gear.combineStones(s, tier, 'max');
+      if (!r.ok) { UI.toast(r.why); snd('back'); return; }
+      Game.persist();
+      UI.toast(`최대 합성 · ${STONE_TIERS[r.from].short} ${STONE_RATE * r.n}개 → ${STONE_TIERS[r.to].name} +${r.n}`);
+      snd('levelup'); render(); return;
+    }
+    if (act === 'shopBuy') {
+      UI.toast('출시 준비 중입니다. 추후 Gumroad / itch.io 결제 페이지로 연결됩니다.');
+      snd('back'); return;
+    }
+    if (act === 'shopRedeem') {
+      const inp = document.getElementById('shopCodeInput');
+      const res = redeemCode(inp ? inp.value : '');
+      if (!res.ok) { UI.toast(res.why); snd('back'); }
+      return;
+    }
+    if (act === 'toggleRates') { shopRatesOpen = !shopRatesOpen; render(); return; }
     if (act === 'disassemble') {
       const r = Gear.disassemble(s, detailUid);
       if (!r.ok) { UI.toast(r.why); snd('back'); return; }
       Game.persist();
       detailUid = null;
-      UI.toast(`${r.item.name} 분해 · 냥 +${Game.comma(r.refund.gold)} · 강화석 +${r.refund.stones}`);
+      UI.toast(`${r.item.name} 분해 · 냥 +${Game.comma(r.refund.gold)} · ${STONE_TIERS[r.refund.tier].short} 강화석 +${r.refund.stones}`);
       snd('coin'); render(); return;
     }
     if (act === 'mequip') {
@@ -6461,14 +7719,14 @@ const Bag = (() => {
     }
   }
 
-  return { open, close, isOpen, render, el };
+  return { open, close, isOpen, render, el, redeemCode };
 })();
 
 /* ============================================================
    TESTER — 최대 6대 테스터 초대 코드 게이트 · 버전 · 자동 업데이트
    ============================================================ */
 const Tester = (() => {
-  const VERSION = '0.3.0-alpha';
+  const VERSION = '0.4.0-alpha';
   const TKEY = 'shinbigub_tester_v1';
   const CODES = ['SB-T1', 'SB-T2', 'SB-T3', 'SB-T4', 'SB-T5', 'SB-T6'];
   const ERR_MSG = '유효하지 않은 테스터 코드입니다. (SB-T1 ~ SB-T6)';
