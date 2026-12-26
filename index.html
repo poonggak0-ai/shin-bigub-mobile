@@ -6605,8 +6605,9 @@ const Game = (() => {
     if (p.swingT > 0) p.swingT = Math.max(0, p.swingT - dt);
     if (p.castT > 0) p.castT = Math.max(0, p.castT - dt);
     if (p.recoilT > 0) p.recoilT = Math.max(0, p.recoilT - dt);
+    p.atkT -= dt;
     const yo = S.field ? -fieldElev(p.x, p.y) * .9 : 0;
-    /* 궁사 — 활을 들어 시위를 당기다가(선딜) 끝나면 발사 */
+    /* 궁사 — 활을 들어 시위를 당기다가(선딜) 끝나면 발사 (선딜 동안에도 공격 주기 카운트다운) */
     if (p.windupT > 0) {
       const tg = nearest(p.x, p.y, 620);
       if (tg) S.aimA = Math.atan2(tg.y - p.y, tg.x - p.x);
@@ -6621,7 +6622,6 @@ const Game = (() => {
       }
       return;
     }
-    p.atkT -= dt;
     if (p.atkT > 0) return;
     p.atkT = p.atkCd;
     const target = nearest(p.x, p.y, 620);
