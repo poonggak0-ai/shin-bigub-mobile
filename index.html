@@ -5108,34 +5108,47 @@ const Game = (() => {
     for (let i = 1; i <= n; i++) { const t = i / n; if (!fieldSafe(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 4)) return false; }
     return true;
   }
-  /* 길 웨이포인트 그래프 최단 경로 (Dijkstra, 노드 26개 — 가볍다) */
-  function roadRoute(fx, fy, tx, ty) {
-    if (lineClear(fx, fy, tx, ty)) return [{ x: tx, y: ty }];
-    let sNode = null, sd = 1e9, gNode = null, gd = 1e9;
-    for (const id in ROAD_NODES) {
-      const n = ROAD_NODES[id];
-      const ds = Math.hypot(n[0] - fx, n[1] - fy);
-      if (ds < sd && lineClear(fx, fy, n[0], n[1])) { sd = ds; sNode = id; }
-      const dg = Math.hypot(n[0] - tx, n[1] - ty);
-      if (dg < gd && lineClear(n[0], n[1], tx, ty)) { gd = dg; gNode = id; }
-    }
-    if (!sNode || !gNode || sNode === gNode) return [{ x: tx, y: ty }];
-    const dist = {}, prev = {}, done = {};
+  /* 길 웨이포인트 그래프 최단 경로 (전 노드 거리 캐시 — 노드 26개로 아주 가볍다)
+     v0.5.1 — 출발/도착과 직선이 막혔을 때 「이미 지나온 노드로 되돌아가지 않는」 최적 경유 노드를 고른다 */
+  const ROAD_D = {};
+  function roadDist(from) {
+    if (ROAD_D[from]) return ROAD_D[from];
+    const dist = {}, done = {};
     for (const id in ROAD_NODES) dist[id] = 1e9;
-    dist[sNode] = 0;
+    dist[from] = 0;
     for (;;) {
       let u = null, ud = 1e9;
       for (const id in ROAD_NODES) if (!done[id] && dist[id] < ud) { ud = dist[id]; u = id; }
       if (!u) break;
-      if (u === gNode) break;
       done[u] = 1;
-      for (const e of ROAD_ADJ[u]) { const nd = dist[u] + e.d; if (nd < dist[e.id]) { dist[e.id] = nd; prev[e.id] = u; } }
+      for (const e of ROAD_ADJ[u]) { const nd = dist[u] + e.d; if (nd < dist[e.id]) dist[e.id] = nd; }
     }
-    if (dist[gNode] >= 1e9) return [{ x: tx, y: ty }];
-    const ids = []; let cur = gNode;
-    while (cur) { ids.unshift(cur); cur = prev[cur]; }
-    const out = [];
-    for (const id of ids) { const n = ROAD_NODES[id]; out.push({ x: n[0], y: n[1] }); }
+    ROAD_D[from] = dist; return dist;
+  }
+  function roadRoute(fx, fy, tx, ty) {
+    if (lineClear(fx, fy, tx, ty)) return [{ x: tx, y: ty }];
+    let best = null, bestCost = 1e9;
+    for (const gId in ROAD_NODES) {
+      const gn = ROAD_NODES[gId];
+      if (!lineClear(gn[0], gn[1], tx, ty)) continue;
+      const D = roadDist(gId), gTail = Math.hypot(gn[0] - tx, gn[1] - ty);
+      for (const sId in ROAD_NODES) {
+        const sn = ROAD_NODES[sId];
+        if (!lineClear(fx, fy, sn[0], sn[1])) continue;
+        const cost = Math.hypot(sn[0] - fx, sn[1] - fy) + D[sId] + gTail;
+        if (cost < bestCost) { bestCost = cost; best = { sId, gId }; }
+      }
+    }
+    if (!best) return [{ x: tx, y: ty }];
+    const D = roadDist(best.gId);
+    const out = []; let cur = best.sId, guard = 0;
+    out.push({ x: ROAD_NODES[cur][0], y: ROAD_NODES[cur][1] });
+    while (cur !== best.gId && guard++ < 40) {
+      let nx = null, nd = 1e9;
+      for (const e of ROAD_ADJ[cur]) { if (D[e.id] + e.d < nd) { nd = D[e.id] + e.d; nx = e.id; } }
+      if (!nx) break;
+      cur = nx; out.push({ x: ROAD_NODES[cur][0], y: ROAD_NODES[cur][1] });
+    }
     out.push({ x: tx, y: ty });
     return out;
   }
@@ -5299,7 +5312,8 @@ const Game = (() => {
     e.navGoalT = (e.navGoalT || 0) + dt;
     if (e.navT <= 0 || !e.navGoal || Math.hypot(e.navGoal.x - p.x, e.navGoal.y - p.y) > 40 || e.navGoalT > 1.4 || !e.navPath) {
       e.navT = rnd(.3, .5); e.navGoal = { x: p.x, y: p.y }; e.navGoalT = 0;
-      e.navPath = roadRoute(e.x, e.y, p.x, p.y); e.navI = 0;
+      e.navPath = roadRoute(e.x, e.y, p.x, p.y);
+      e.navI = 0;
     }
     let pt = e.navPath[e.navI || 0] || null, guard = 0;
     while (pt && Math.hypot(pt.x - e.x, pt.y - e.y) < 14 && guard++ < 4) { e.navI = (e.navI || 0) + 1; pt = e.navPath[e.navI] || null; }
