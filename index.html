@@ -4969,7 +4969,7 @@ const Game = (() => {
     { id: 'arena_nw', x0: 1300, y0: 84, x1: 1348, y1: 106, safe: { x: 1318, y: 132 } },
     { id: 'arena_ne', x0: 1452, y0: 84, x1: 1504, y1: 106, safe: { x: 1478, y: 132 } }
   ];
-  const EXIT = { x: 1400, y: 118, r: 46, name: '다음 맵 · 노호령', sub: '결전장 입장' };
+  const EXIT = { x: 1400, y: 150, r: 46, name: '다음 맵 · 노호령', sub: '결전장 입장' };
   const NORTH_ELEV = 54;
   const ROAD_NODES = {
     town: [1005, 1015], n_gate: [1014, 860], n1: [1018, 690], n2: [1022, 618], n3: [1060, 527], n4: [1155, 386], n5: [1255, 280], n6: [1330, 246], exit: [1400, 152],
@@ -6192,7 +6192,7 @@ const Game = (() => {
     /* 떠다니는 이름표 + 거리/방향 화살표 */
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const bob = Math.sin(t * 2.4) * 3.2, ty = y - 138 + bob;
+    const bob = Math.sin(t * 2.4) * 3.2, ty = y - 106 + bob;
     const title = EXIT.name, sub = EXIT.sub + (dist > 0 ? ' · ' + dist + 'm' : '');
     ctx.font = '900 15px "Pretendard","Malgun Gothic",sans-serif';
     const tw = Math.max(ctx.measureText(title).width, 104) + 34;
