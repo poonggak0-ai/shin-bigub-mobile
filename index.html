@@ -5157,7 +5157,7 @@ const Game = (() => {
       zone: 'town', zoneCd: 0, mmBaseZone: '',
       chests: FIELD.chests.map((c, i) => ({ x: c.x, y: c.y, name: c.name, hidden: c.hidden, i, opened: false, nearT: 0 })),
       herbs: FIELD.herbs.map((h, i) => ({ x: h[0], y: h[1], i, taken: false })),
-      camps: FIELD.camps.map(c => ({ id: c.id, biome: c.biome, x: c.x, y: c.y, r: c.r, respawn: c.respawn, spec: c.mobs, mobs: [], alive: 0, respawnT: 0, alertT: -9 })),
+      camps: FIELD.camps.map(c => ({ id: c.id, biome: c.biome, x: c.x, y: c.y, r: c.r, respawn: c.respawn, route: c.route || null, spec: c.mobs, mobs: [], alive: 0, respawnT: 0, alertT: -9 })),
       npcs: FIELD.npcs.map(n => ({ ...n, t: rnd(0, 6) })),
       portal: { x: FIELD.portal.x, y: FIELD.portal.y, r: FIELD.portal.r, active: true, gauge: 0 },
       inBoss: false, bossDone: false, near: null, nearNpc: null, biome: 'town', biomeT: 0,
