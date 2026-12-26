@@ -4666,7 +4666,7 @@ const Game = (() => {
     S.bg = null;
     if (S.screen === 'play' || S.screen === 'story' || S.screen === 'levelup' || S.screen === 'pause') {
       S.bgKey = ''; ensureBG();
-      if (S.field && P()) { S.cam.x = clamp(P().x - VW / 2, 0, FW - VW); S.cam.y = clamp(P().y - VH * .56, 0, FH - VH); }
+      if (S.field && P()) { S.cam.x = clamp(P().x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(P().y - VH * .58, -190, FH - VH + 250); }
       else if (P()) { P().x = clamp(P().x, 30, VW - 30); P().y = clamp(P().y, 120, VH - 60); }
     }
     draw();
@@ -4914,7 +4914,7 @@ const Game = (() => {
     S.field = true; S.clickMove = null; S.dustT = 0;
     const p = S.player;
     p.x = FIELD.spawn.x; p.y = FIELD.spawn.y; p.run = 0; p.trail = [];
-    S.cam.x = clamp(p.x - VW / 2, 0, FW - VW); S.cam.y = clamp(p.y - VH * .56, 0, FH - VH);
+    S.cam.x = clamp(p.x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(p.y - VH * .58, -190, FH - VH + 250);
     const FO = {
       chests: FIELD.chests.map((c, i) => ({ x: c.x, y: c.y, name: c.name, hidden: c.hidden, i, opened: false, nearT: 0 })),
       herbs: FIELD.herbs.map((h, i) => ({ x: h[0], y: h[1], i, taken: false })),
@@ -5134,7 +5134,7 @@ const Game = (() => {
     burst(p.x, p.y, 36, '#8effcf', { sp1: 320, r: 3 });
     /* 포탈을 지나 북쪽 노호령 절벽 마당으로 */
     p.x = FIELD.arenaSpawn.x; p.y = FIELD.arenaSpawn.y; p.trail = [];
-    S.cam.x = clamp(p.x - VW / 2, 0, FW - VW); S.cam.y = clamp(p.y - VH * .68, -190, FH - VH);
+    S.cam.x = clamp(p.x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(p.y - VH * .68, -190, FH - VH + 250);
     spawnBoss();
     fieldFeed('북쪽 노호령 · 복면 두목이(가) 나타났습니다!', 'boss');
     UI.waveNotice('에메랄드 포탈', '복면 두목', '노호령 절벽 — 결전이 시작된다');
@@ -5243,9 +5243,9 @@ const Game = (() => {
     }
     FO.near = near;
     /* 부드러운 카메라 추적 (보스 결전장은 위쪽 여백을 살짝 보여 보스를 화면 안에 당긴다) */
-    let tx = clamp(p.x + p.facing * 26 - VW / 2, 0, FW - VW);
-    let ty = clamp(p.y - 18 - VH * .56, 0, FH - VH);
-    if (FO.inBoss) { tx = clamp(p.x - VW / 2, 0, FW - VW); ty = clamp(p.y - VH * .68, -190, FH - VH); }
+    let tx = clamp(p.x + p.facing * 26 - VW / 2, -150, FW - VW + 150);
+    let ty = clamp(p.y - 18 - VH * .58, -190, FH - VH + 250);
+    if (FO.inBoss) { tx = clamp(p.x - VW / 2, -150, FW - VW + 150); ty = clamp(p.y - VH * .68, -190, FH - VH + 250); }
     const k = Math.min(1, dt * 5.2);
     S.cam.x += (tx - S.cam.x) * k; S.cam.y += (ty - S.cam.y) * k;
     /* 바이옴 — 구역 배너 */
@@ -5448,6 +5448,16 @@ const Game = (() => {
       ctx.fillStyle = 'rgba(190,230,240,.5)';
       for (let i = 0; i < 16; i++) { const sx0 = cam.x + ((i * 197.3) % VW) + Math.sin(S.t * .5 + i) * 6, sy0 = top + 12 + ((i * 53.7) % Math.max(20, -top - 8)); ctx.beginPath(); ctx.arc(sx0, sy0, 1 + (i % 3) * .5, 0, TAU); ctx.fill(); }
     }
+    /* 월드 바깥 여백(가장자리 캠프 카메라 여유분) — 밤안개·혈마 안개로 이어 준다 */
+    if (cam.y + VH > FH + 2) {
+      const by0 = FH, bh0 = cam.y + VH - FH + 14;
+      const bg2 = ctx.createLinearGradient(0, by0, 0, by0 + bh0);
+      bg2.addColorStop(0, 'rgba(30,14,14,.0)'); bg2.addColorStop(.35, 'rgba(16,8,10,.88)'); bg2.addColorStop(1, 'rgba(5,4,7,1)');
+      ctx.fillStyle = '#0a0608'; ctx.fillRect(cam.x - 10, by0, VW + 20, bh0);
+      ctx.fillStyle = bg2; ctx.fillRect(cam.x - 10, by0, VW + 20, bh0);
+    }
+    if (cam.x < 2) { ctx.fillStyle = '#06100d'; ctx.fillRect(cam.x - 10, cam.y - 10, -cam.x + 12, VH + 20); }
+    if (cam.x + VW > FW + 2) { ctx.fillStyle = '#0b1016'; ctx.fillRect(FW, cam.y - 10, cam.x + VW - FW + 12, VH + 20); }
     if (map && !S.dbgNoMap) ctx.drawImage(map, x0, y0, w, h, x0, y0, w, h);
     else { ctx.fillStyle = '#0b1618'; ctx.fillRect(x0, y0, w, h); }
     if (FO) {
@@ -8054,7 +8064,7 @@ const Game = (() => {
           drops: S.drops.length, gold: S.gold, kills: S.kills
         };
       },
-      teleport(x, y) { if (P() && S.field) { P().x = x; P().y = y; S.cam.x = clamp(x - VW / 2, 0, FW - VW); S.cam.y = clamp(y - VH * .56, 0, FH - VH); } },
+      teleport(x, y) { if (P() && S.field) { P().x = x; P().y = y; S.cam.x = clamp(x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(y - VH * .58, -190, FH - VH + 250); } },
       portalNow() { if (S.fieldObj) fieldStartBoss(); },
       portalWin() { try { UI.openPortal(); } catch (e) { } },
       toggle(which) { fieldToggle(which); },
