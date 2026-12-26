@@ -1,7 +1,7 @@
 {
   "name": "신의 비급 · THE DIVINE MANUAL",
   "short_name": "신의 비급",
-  "description": "무협 소설 『강호초현』을 옮긴 세로형 탄막 로그라이트. 일곱 스승의 무공을 하나로 꿰어라.",
+  "description": "무협 소설 『강호초현』을 옮긴 2.5D 오픈 필드 · 세로형 탄막 로그라이트. 일곱 스승의 무공을 하나로 꿰어라.",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
