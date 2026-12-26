@@ -31,7 +31,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;height:100%;background:#030506;overflow:hidden;overscroll-behavior:none;}
 body{font-family:var(--ui);color:#e8f1f4;word-break:keep-all;user-select:none;-webkit-user-select:none;touch-action:none;}
-#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+#app{position:fixed;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
   background:
     radial-gradient(120% 80% at 50% 0%, #0d1b1e 0%, #05080b 55%, #020304 100%);
 }
@@ -472,9 +472,10 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .testerBar .tbRefresh.busy{opacity:.55;}
 .testerBar.pause{margin-top:calc(var(--u)*2);}
 
-#updateBanner{position:absolute;left:50%;top:calc(var(--u)*12);transform:translateX(-50%);z-index:70;
-  max-width:calc(100% - var(--u)*24);padding:calc(var(--u)*8) calc(var(--u)*16);border-radius:calc(var(--u)*30);
-  font-family:var(--ui);font-size:calc(var(--u)*11);font-weight:800;letter-spacing:calc(var(--u)*.3);white-space:nowrap;
+/* v0.5.4-alpha — 상단 HUD(체력바·이름)를 가리지 않게 그 아래 중앙에 작은 칩으로 */
+#updateBanner{position:absolute;left:50%;top:calc(var(--u)*100 + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;
+  max-width:calc(100% - var(--u)*24);padding:calc(var(--u)*6) calc(var(--u)*13);border-radius:calc(var(--u)*30);
+  font-family:var(--ui);font-size:calc(var(--u)*9.6);font-weight:800;letter-spacing:calc(var(--u)*.2);white-space:nowrap;
   color:#201804;background:linear-gradient(180deg,#ffeab4,#f3c96b 55%,#d3a13f);
   border:1px solid #fff0c2;box-shadow:0 0 calc(var(--u)*22) rgba(243,201,107,.42);
   animation:upPulse 1.8s ease-in-out infinite;touch-action:manipulation;}
@@ -1706,6 +1707,13 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .psMain{flex-direction:row;align-items:center;gap:calc(var(--u)*4);}
 .psMain .stIco{width:calc(var(--u)*22);height:calc(var(--u)*22);margin:0;}
 .stRow .stIco{margin-right:calc(var(--u)*2);}
+/* v0.5.4-alpha — 직업별 이동·공격 특성 한 줄 표기 */
+.stTrait{margin-top:calc(var(--u)*6);padding:calc(var(--u)*5) calc(var(--u)*8);border-radius:calc(var(--u)*9);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--u)*4) calc(var(--u)*10);
+  background:rgba(30,20,10,.72);border:1px solid rgba(243,201,107,.3);
+  font-size:calc(var(--u)*8.8);line-height:1.35;color:rgba(236,220,190,.82);letter-spacing:calc(var(--u)*.1);}
+.stTrait b{color:#ffe2a6;font-weight:800;}
+.stTrait em{font-style:normal;color:#7ef9e0;font-weight:800;}
 .spIco{width:calc(var(--u)*34);height:calc(var(--u)*34);float:right;margin-top:calc(var(--u)*-2);}
 .spIco svg{width:100%;height:100%;}
 .stoneGem{display:none;}
@@ -4788,16 +4796,15 @@ const Game = (() => {
 
   /* ---------- 화면 크기 ---------- */
   function resize() {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    /* v0.5.0-alpha — 모바일 세로/가로 대응: 가로에서는 넓은 시야(논리 1200×540), 세로는 540×960 */
+    const vw = Math.max(1, window.innerWidth | 0), vh = Math.max(1, window.innerHeight | 0);
+    /* v0.5.4-alpha — 화면과 '정확히 같은 비율'의 논리 해상도(100vw×100dvh 풀블리드, 레터박스·검은 여백 0)
+       가로: 높이 540 기준(844×390 → 1168×540), 세로: 높이 960 기준(390×844 → 443×960) */
     const land = vw > vh * 1.05;
-    let w;
-    if (land) { w = clamp(960 * vw / vh, 760, 1280); VH = 540; }
-    else { w = clamp(960 * vw / vh, 420, 640); VH = 960; }
-    VW = Math.round(w);
+    if (land) { VH = 540; VW = Math.max(760, Math.min(1600, Math.floor(VH * vw / vh))); }
+    else { VH = 960; VW = Math.max(360, Math.min(760, Math.floor(VH * vw / vh))); }
     document.documentElement.dataset.orient = land ? 'land' : 'port';
-    U = Math.min(vw / VW, vh / VH);
-    const sw = VW * U, sh = VH * U;
+    U = Math.max(vw / VW, vh / VH);              /* cover — 스테이지가 항상 뷰포트를 가득 채운다 */
+    const sw = Math.round(VW * U), sh = Math.round(VH * U);
     DPR = Math.min(3, window.devicePixelRatio || 1);
     const stage = document.getElementById('stage');
     stage.style.width = sw + 'px'; stage.style.height = sh + 'px';
@@ -4807,7 +4814,7 @@ const Game = (() => {
     S.bg = null;
     if (S.screen === 'play' || S.screen === 'story' || S.screen === 'levelup' || S.screen === 'pause') {
       S.bgKey = ''; ensureBG();
-      if (S.field && P() && S.fieldObj) { const c0 = camBound(P().x - VW / 2, P().y - VH * .58); S.cam.x = c0.x; S.cam.y = c0.y; }
+      if (S.field && P() && S.fieldObj) camSnap(P(), .58);
       else if (P()) { P().x = clamp(P().x, 30, VW - 30); P().y = clamp(P().y, 120, VH - 60); }
     }
     draw();
@@ -5091,15 +5098,46 @@ const Game = (() => {
     if (y < 690) return 'north';
     return 'town';
   }
-  /* 현재 구역 페이지 안에서만 카메라를 움직인다 */
+  /* ============================================================
+     v0.5.4-alpha — 구역 페이지 줌·카메라 (오른쪽 치우침·검은 안개 여백 제거)
+     구역(bounds)이 화면에 꽉 차도록 배율을 맞추고, 구역이 화면보다 좁으면 중앙 정렬한다.
+     · 세로: 구역 너비(+여유)가 화면 너비에 들어오면 그만큼만 축소(0.62~1). 너무 넓은 구역(남쪽)은 1배로 두고 가로 스크롤.
+     · 가로: 항상 1배 — 구역 높이가 화면을 채우고 세로로만 스크롤.
+     · 보스 결전장(inBoss)은 결전장 무대(arena)를 기준으로 맞춘다.
+     ============================================================ */
+  const VIEW_M = 30;
+  function zoneFitBounds() {
+    const FO = S.fieldObj, z = FO ? FO.zone : 'town';
+    if (FO && FO.inBoss) { const A = FIELD.arena; return { x0: A.x0 - 64, y0: A.y0 - 56, x1: A.x1 + 64, y1: A.y1 + 120 }; }
+    return (ZONES[z] || ZONES.town).bounds;
+  }
+  function fieldZoom() {
+    if (document.documentElement.dataset.orient === 'land') return 1;
+    const B = zoneFitBounds();
+    const bw = (B.x1 - B.x0) + VIEW_M * 2;
+    const kf = VW / Math.max(1, bw);
+    return kf >= 0.62 ? Math.min(1, kf) : 1;
+  }
+  function viewW() { return VW / fieldZoom(); }
+  function viewH() { return VH / fieldZoom(); }
+  /* 현재 구역 페이지 안에서만 카메라를 움직인다 — 구역이 화면보다 좁으면 중앙, 월드 맵 바깥은 노출하지 않는다 */
   function camBound(cx, cy) {
-    const z = S.fieldObj ? S.fieldObj.zone : 'town'; const B = (ZONES[z] || ZONES.town).bounds; const pad = 44;
-    const lx = B.x0 - pad, ux = B.x1 - VW + pad;
-    const ly = B.y0 - pad, uy = B.y1 - VH + pad;
-    return {
-      x: lx > ux ? (B.x0 + B.x1) / 2 - VW / 2 : clamp(cx, lx, ux),
-      y: ly > uy ? (B.y0 + B.y1) / 2 - VH / 2 : clamp(cy, ly, uy)
-    };
+    const B = zoneFitBounds();
+    const vw = viewW(), vh = viewH();
+    let x = (B.x1 - B.x0) <= vw ? (B.x0 + B.x1) / 2 - vw / 2 : clamp(cx, B.x0, B.x1 - vw);
+    let y = (B.y1 - B.y0) <= vh ? (B.y0 + B.y1) / 2 - vh / 2 : clamp(cy, B.y0, B.y1 - vh);
+    /* 맵(2048×2048) 바깥으로 새어나가는 이어붙임 띠 방지 — 단 구역 전체가 화면 안에 그대로 남을 때만 */
+    const FO = S.fieldObj;
+    if (!(FO && FO.inBoss)) {
+      if (vw <= FW) { const xw = clamp(x, 0, FW - vw); if (B.x0 >= xw && B.x1 <= xw + vw) x = xw; }
+      if (vh <= FH) { const yw = clamp(y, 0, FH - vh); if (B.y0 >= yw && B.y1 <= yw + vh) y = yw; }
+    }
+    return { x, y };
+  }
+  /* 카메라를 플레이어 기준으로 스냅: fy = 화면에서 플레이어가 놓이는 세로 비율 */
+  function camSnap(p, fy, dx) {
+    const c0 = camBound(p.x + (dx || 0) - viewW() / 2, p.y - (fy === undefined ? .58 : fy) * viewH());
+    S.cam.x = c0.x; S.cam.y = c0.y;
   }
   function startZoneFade(ex) {
     if (S.fade) return;
@@ -5112,7 +5150,7 @@ const Game = (() => {
     p.elev = fieldElev(p.x, p.y); p.fall = null; p.windupT = 0; p.swingT = 0; p.castT = 0; p.atkHoldT = 0; p.pose = 'idle';
     FO.zone = ex.to; FO.biome = ex.to; FO.mmBase = null; FO.mmBaseZone = ''; FO.zoneCd = 1.0; FO.biomeT = 0;
     FO.autoEnemy = null; FO.autoCamp = null; FO.autoT = 0; FO.exitGauge = 0;
-    const c0 = camBound(p.x - VW / 2, p.y - VH * .58); S.cam.x = c0.x; S.cam.y = c0.y;
+    camSnap(p, .58);
     fieldSetZoneLabel();
     const B = ZONES[ex.to] || ZONES.town;
     UI.waveNotice(B.title, B.sub, B.sub2 || '');
@@ -5249,7 +5287,7 @@ const Game = (() => {
     S.fieldObj = FO;
     FO.camps.forEach(c => fieldSpawnCamp(c));
     FO.biome = 'town';
-    { const c0 = camBound(p.x - VW / 2, p.y - VH * .58); S.cam.x = c0.x; S.cam.y = c0.y; }
+    camSnap(p, .58);
     fieldSetZoneLabel();
     const fh = document.getElementById('mmoHud'); if (fh) fh.classList.remove('hidden');
     const hud = document.getElementById('hud'); if (hud) hud.classList.add('mmo');
@@ -5590,7 +5628,7 @@ const Game = (() => {
     p.x = FIELD.arenaSpawn.x; p.y = FIELD.arenaSpawn.y; p.trail = [];
     p.elev = fieldElev(p.x, p.y); p.fall = null; p.windupT = 0; p.swingT = 0; p.castT = 0; p.atkHoldT = 0;
     FO.zone = 'north'; FO.biome = 'north'; FO.mmBase = null; FO.mmBaseZone = ''; FO.zoneCd = 1.2; fieldSetZoneLabel();
-    { const c0 = camBound(p.x - VW / 2, p.y - VH * .68); S.cam.x = c0.x; S.cam.y = c0.y; }
+    camSnap(p, .68);
     spawnBoss();
     fieldFeed('북쪽 노호령 · 복면 두목이(가) 나타났습니다!', 'boss');
     UI.waveNotice('에메랄드 포탈', '복면 두목', '노호령 절벽 — 결전이 시작된다');
@@ -5723,20 +5761,21 @@ const Game = (() => {
       }
     }
     /* 부드러운 카메라 추적 — 현재 구역 페이지 bounds 안에서만 */
-    const tc = FO.inBoss ? camBound(p.x - VW / 2, p.y - VH * .68) : camBound(p.x + p.facing * 26 - VW / 2, p.y - 18 - VH * .58);
+    const _vw = viewW(), _vh = viewH();
+    const tc = FO.inBoss ? camBound(p.x - _vw / 2, p.y - _vh * .68) : camBound(p.x + p.facing * 26 - _vw / 2, p.y - 18 - _vh * .58);
     const k = Math.min(1, dt * 5.2);
     S.cam.x += (tc.x - S.cam.x) * k; S.cam.y += (tc.y - S.cam.y) * k;
     /* 구역 배지/라벨은 zone 기준 (페이드 전환 시 applyZone에서 갱신) */
     FO.biomeT += dt;
     /* 반딧불 · 눈보라 · 혈마 불티 */
     const fl = FO.flies;
-    while (fl.length < 26) fl.push({ x: S.cam.x + rnd(0, VW), y: S.cam.y + rnd(-120, VH), ph: rnd(0, TAU), sp: rnd(.4, 1), r: rnd(1.2, 2.6) });
+    while (fl.length < 26) fl.push({ x: S.cam.x + rnd(0, _vw), y: S.cam.y + rnd(-120, _vh), ph: rnd(0, TAU), sp: rnd(.4, 1), r: rnd(1.2, 2.6) });
     for (const f of fl) {
       f.ph += dt * (1.2 + f.sp);
       f.x += Math.sin(f.ph * .7) * 26 * dt + 10 * dt;
       f.y += Math.cos(f.ph * .9) * 14 * dt - 6 * dt;
-      if (f.x < S.cam.x - 60) f.x += VW + 120; else if (f.x > S.cam.x + VW + 60) f.x -= VW + 120;
-      if (f.y < S.cam.y - 60) f.y += VH + 120; else if (f.y > S.cam.y + VH + 60) f.y -= VH + 120;
+      if (f.x < S.cam.x - 60) f.x += _vw + 120; else if (f.x > S.cam.x + _vw + 60) f.x -= _vw + 120;
+      if (f.y < S.cam.y - 60) f.y += _vh + 120; else if (f.y > S.cam.y + _vh + 60) f.y -= _vh + 120;
     }
     fieldHud(dt);
   }
@@ -5825,7 +5864,8 @@ const Game = (() => {
       if (ec && ec.alive > 0) { const d = Math.hypot(ec.x - p.x, ec.y - p.y) * 1.15; if (d < best) { best = d; tgt = { x: ec.x, y: ec.y, name: '노호령 산적', kind: 'elite' }; } }
     }
     if (!tgt) { el.classList.remove('on'); return; }
-    const sx = tgt.x - S.cam.x, sy = tgt.y - S.cam.y;
+    const zm0 = fieldZoom();
+    const sx = (tgt.x - S.cam.x) * zm0, sy = (tgt.y - S.cam.y) * zm0;
     if (sx > 20 && sx < VW - 20 && sy > 120 && sy < VH - 130) { el.classList.remove('on'); return; }
     /* 가장자리 원 위의 위치 */
     const cx = VW / 2, cy = VH * .52, rx = VW / 2 - 46, ry = VH / 2 - 132;
@@ -5875,8 +5915,9 @@ const Game = (() => {
       FO.mmBase = bc; FO.mmBaseZone = FO.zone;
     }
     g.drawImage(FO.mmBase, 0, 0);
-    /* 시야 사각형 */
-    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 1.4; g.strokeRect(X(S.cam.x), Y(S.cam.y), VW * sc, VH * sc);
+    /* 시야 사각형 (v0.5.4 — 구역 줌 반영) */
+    const zmM = fieldZoom();
+    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 1.4; g.strokeRect(X(S.cam.x), Y(S.cam.y), (VW / zmM) * sc, (VH / zmM) * sc);
     /* 청운촌 중앙 포탈 */
     if (FO.zone === 'town' && FO.portal.active) {
       const px = X(FO.portal.x), py = Y(FO.portal.y), pu = .6 + Math.sin(S.t * 6) * .4;
@@ -5948,17 +5989,21 @@ const Game = (() => {
     const cam = S.cam, p = P(), FO = S.fieldObj;
     let sx = 0, sy = 0;
     if (S.shake > 0) { sx = rnd(-S.shake, S.shake); sy = rnd(-S.shake, S.shake); }
+    /* v0.5.4-alpha — 구역 줌: 월드 → 화면 = (world - cam) × zm. 화면은 VW×VH 를 곡 채운다 */
+    const zm = fieldZoom(), vw = VW / zm, vh = VH / zm;
     ctx.save();
-    ctx.translate(Math.round((-cam.x + sx) * 2) / 2, Math.round((-cam.y + sy) * 2) / 2);
+    ctx.translate(sx, sy);
+    ctx.scale(zm, zm);
+    ctx.translate(-cam.x, -cam.y);
     const map = fieldImg();
     const x0 = Math.max(0, Math.floor(cam.x - 6)), y0 = Math.max(0, Math.floor(cam.y - 6));
-    const w = Math.min(FW - x0, Math.ceil(VW + 12)), h = Math.min(FH - y0, Math.ceil(VH + 12));
+    const w = Math.min(FW - x0, Math.ceil(vw + 12)), h = Math.min(FH - y0, Math.ceil(vh + 12));
     /* 월드 바깥 여백(가장자리 캠프 카메라 여유분) — 맵 가장자리 띠를 늘려 자연스럽게 이어 준다 */
     if (map) {
-      if (cam.y < 2) { const vhT = -cam.y + 12; ctx.drawImage(map, 0, 0, FW, 72, 0, cam.y - 10, FW, vhT); const tg = ctx.createLinearGradient(0, cam.y - 10, 0, cam.y - 10 + vhT); tg.addColorStop(0, 'rgba(4,10,14,.9)'); tg.addColorStop(1, 'rgba(4,10,14,0)'); ctx.fillStyle = tg; ctx.fillRect(cam.x - 10, cam.y - 10, VW + 20, vhT); }
-      if (cam.y + VH > FH + 2) { const vhB = cam.y + VH - FH + 12; ctx.drawImage(map, 0, FH - 110, FW, 110, 0, FH, FW, vhB); const bg3 = ctx.createLinearGradient(0, FH, 0, FH + vhB); bg3.addColorStop(0, 'rgba(8,4,6,0)'); bg3.addColorStop(1, 'rgba(8,4,6,.72)'); ctx.fillStyle = bg3; ctx.fillRect(cam.x - 10, FH, VW + 20, vhB); }
-      if (cam.x < 2) { const vwL = -cam.x + 12; ctx.drawImage(map, 0, 0, 86, FH, cam.x - 10, 0, vwL, FH); const lg3 = ctx.createLinearGradient(cam.x - 10, 0, cam.x - 10 + vwL, 0); lg3.addColorStop(0, 'rgba(4,10,10,.8)'); lg3.addColorStop(1, 'rgba(4,10,10,0)'); ctx.fillStyle = lg3; ctx.fillRect(cam.x - 10, cam.y - 10, vwL, VH + 20); }
-      if (cam.x + VW > FW + 2) { const vwR = cam.x + VW - FW + 12; ctx.drawImage(map, FW - 86, 0, 86, FH, FW, 0, vwR, FH); const rg3 = ctx.createLinearGradient(FW, 0, FW + vwR, 0); rg3.addColorStop(0, 'rgba(6,10,16,0)'); rg3.addColorStop(1, 'rgba(6,10,16,.8)'); ctx.fillStyle = rg3; ctx.fillRect(FW, cam.y - 10, vwR, VH + 20); }
+      if (cam.y < 2) { const vhT = -cam.y + 12; ctx.drawImage(map, 0, 0, FW, 72, 0, cam.y - 10, FW, vhT); const tg = ctx.createLinearGradient(0, cam.y - 10, 0, cam.y - 10 + vhT); tg.addColorStop(0, 'rgba(4,10,14,.9)'); tg.addColorStop(1, 'rgba(4,10,14,0)'); ctx.fillStyle = tg; ctx.fillRect(cam.x - 10, cam.y - 10, vw + 20, vhT); }
+      if (cam.y + vh > FH + 2) { const vhB = cam.y + vh - FH + 12; ctx.drawImage(map, 0, FH - 110, FW, 110, 0, FH, FW, vhB); const bg3 = ctx.createLinearGradient(0, FH, 0, FH + vhB); bg3.addColorStop(0, 'rgba(8,4,6,0)'); bg3.addColorStop(1, 'rgba(8,4,6,.72)'); ctx.fillStyle = bg3; ctx.fillRect(cam.x - 10, FH, vw + 20, vhB); }
+      if (cam.x < 2) { const vwL = -cam.x + 12; ctx.drawImage(map, 0, 0, 86, FH, cam.x - 10, 0, vwL, FH); const lg3 = ctx.createLinearGradient(cam.x - 10, 0, cam.x - 10 + vwL, 0); lg3.addColorStop(0, 'rgba(4,10,10,.8)'); lg3.addColorStop(1, 'rgba(4,10,10,0)'); ctx.fillStyle = lg3; ctx.fillRect(cam.x - 10, cam.y - 10, vwL, vh + 20); }
+      if (cam.x + vw > FW + 2) { const vwR = cam.x + vw - FW + 12; ctx.drawImage(map, FW - 86, 0, 86, FH, FW, 0, vwR, FH); const rg3 = ctx.createLinearGradient(FW, 0, FW + vwR, 0); rg3.addColorStop(0, 'rgba(6,10,16,0)'); rg3.addColorStop(1, 'rgba(6,10,16,.8)'); ctx.fillStyle = rg3; ctx.fillRect(FW, cam.y - 10, vwR, vh + 20); }
     }
     if (map && !S.dbgNoMap) ctx.drawImage(map, x0, y0, w, h, x0, y0, w, h);
     else { ctx.fillStyle = '#0b1618'; ctx.fillRect(x0, y0, w, h); }
@@ -6036,34 +6081,28 @@ const Game = (() => {
     if (FO) drawZoneFrame(FO);
     if (S.fade) { const f = S.fade; const a = Math.sin(Math.PI * Math.min(1, f.t / f.dur)); ctx.save(); ctx.fillStyle = 'rgba(3,5,8,' + (a * .96).toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
   }
-  /* v0.5.1-alpha — 구역 페이지 프레임: 구역 밖은 짙은 안개로 가리고, 금장 모서리·이웃 구역 방향 표시 */
+  /* v0.5.4-alpha — 구역 페이지 오버레이: 검은 바깥 안개·금장 박스를 없앴다.
+     구역은 화면을 꼭 차게(중앙 정렬) 채우고, 여기서는 HUD 가독용 아래쪽 그라데이션·상단 구역 표찰만 그린다 */
   function drawZoneFrame(FO) {
     if (S.dbgNoMap) return;
-    const Z = ZONES[FO.zone] || ZONES.town, B = Z.bounds;
-    const x0 = B.x0 - S.cam.x, y0 = B.y0 - S.cam.y, x1 = B.x1 - S.cam.x, y1 = B.y1 - S.cam.y;
-    const F = 52, VWx = VW, Vy = VH;
-    const top = Math.max(0, Math.min(Vy, y0)), bot = Math.max(0, Math.min(Vy, y1));
-    const lft = Math.max(0, Math.min(VWx, x0)), rgt = Math.max(0, Math.min(VWx, x1));
+    const Z = ZONES[FO.zone] || ZONES.town;
     ctx.save();
-    /* 구역 밖 안개 */
-    const dim = 'rgba(4,7,10,.86)', mid = 'rgba(4,7,10,.55)';
-    if (top > 0) { const g = ctx.createLinearGradient(0, Math.max(0, top - F), 0, top + 4); g.addColorStop(0, dim); g.addColorStop(.7, dim); g.addColorStop(1, mid); ctx.fillStyle = g; ctx.fillRect(0, 0, VWx, top + 4); }
-    if (bot < Vy) { const g = ctx.createLinearGradient(0, bot - 4, 0, Math.min(Vy, bot + F)); g.addColorStop(0, mid); g.addColorStop(.3, dim); g.addColorStop(1, dim); ctx.fillStyle = g; ctx.fillRect(0, bot - 4, VWx, Vy - bot + 4); }
-    if (lft > 0) { const g = ctx.createLinearGradient(Math.max(0, lft - F), 0, lft + 4, 0); g.addColorStop(0, dim); g.addColorStop(.7, dim); g.addColorStop(1, mid); ctx.fillStyle = g; ctx.fillRect(0, top, lft + 4, Math.max(0, bot - top)); }
-    if (rgt < VWx) { const g = ctx.createLinearGradient(rgt - 4, 0, Math.min(VWx, rgt + F), 0); g.addColorStop(0, mid); g.addColorStop(.3, dim); g.addColorStop(1, dim); ctx.fillStyle = g; ctx.fillRect(rgt - 4, top, VWx - rgt + 4, Math.max(0, bot - top)); }
-    /* 금장 구역 테두리 + 모서리 장식 */
-    ctx.strokeStyle = 'rgba(243,201,107,.42)'; ctx.lineWidth = 2; ctx.strokeRect(lft, top, rgt - lft, bot - top);
-    ctx.strokeStyle = 'rgba(255,232,160,.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    const L = 26;
-    if (x0 > -10 && y0 > -10) { ctx.beginPath(); ctx.moveTo(lft, top + L); ctx.lineTo(lft, top); ctx.lineTo(lft + L, top); ctx.stroke(); }
-    if (x1 < VWx + 10 && y0 > -10) { ctx.beginPath(); ctx.moveTo(rgt - L, top); ctx.lineTo(rgt, top); ctx.lineTo(rgt, top + L); ctx.stroke(); }
-    if (x0 > -10 && y1 < Vy + 10) { ctx.beginPath(); ctx.moveTo(lft, bot - L); ctx.lineTo(lft, bot); ctx.lineTo(lft + L, bot); ctx.stroke(); }
-    if (x1 < VWx + 10 && y1 < Vy + 10) { ctx.beginPath(); ctx.moveTo(rgt - L, bot); ctx.lineTo(rgt, bot); ctx.lineTo(rgt, bot - L); ctx.stroke(); }
-    /* 구역 밖 상단에 현재 구역 이름 + 이웃 구역 안내 */
-    ctx.textBaseline = 'middle';
-    if (top > 26) {
-      ctx.textAlign = 'center'; ctx.font = '900 12px "Pretendard","Malgun Gothic",sans-serif';
-      ctx.fillStyle = 'rgba(243,201,107,.75)'; ctx.fillText('❖ ' + Z.title + ' 구역 · ' + Z.sub + ' ❖', VWx / 2, top - 16);
+    /* 아래쪽 가장자리 그라데이션 (하단 HUD 가독용 — 여백이 아니라 비네트) */
+    const bH = Math.min(VH * .26, 168);
+    const gB = ctx.createLinearGradient(0, VH - bH, 0, VH);
+    gB.addColorStop(0, 'rgba(3,6,9,0)'); gB.addColorStop(.5, 'rgba(3,6,9,.42)'); gB.addColorStop(1, 'rgba(3,6,9,.82)');
+    ctx.fillStyle = gB; ctx.fillRect(0, VH - bH, VW, bH);
+    /* 상단 중앙 — 현재 구역 표찰 (보스전 중에는 보스 체력바 자리라 생략) */
+    const ty = 78;
+    if (!S.boss) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 12.5px "Pretendard","Malgun Gothic",sans-serif';
+      const label = '❖ ' + Z.title + ' 구역 · ' + Z.sub + ' ❖';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(8,6,4,.56)'; ctx.strokeStyle = 'rgba(243,201,107,.32)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(VW / 2 - tw / 2 - 14, ty - 11.5, tw + 28, 23, 11.5); ctx.fill(); ctx.stroke();
+      ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 5;
+      ctx.fillStyle = '#f3d385'; ctx.fillText(label, VW / 2, ty + .5);
     }
     ctx.restore();
   }
@@ -6073,16 +6112,19 @@ const Game = (() => {
   function drawFieldTerrain(cam, p, FO) {
     if (S.dbgNoMap) return;
     const t = S.t;
-    const inView = (x, y, m) => x > cam.x - (m || 120) && x < cam.x + VW + (m || 120) && y > cam.y - (m || 120) && y < cam.y + VH + (m || 120);
+    const inView = (x, y, m) => x > cam.x - (m || 120) && x < cam.x + viewW() + (m || 120) && y > cam.y - (m || 120) && y < cam.y + viewH() + (m || 120);
     ctx.save();
     /* ---- 0) 사방 성문 표찰 + 마을 소품(석비·화덕·가로수) ---- */
     const gates = [[1010, 722, '北門 · 노호령'], [1010, 1320, '南門 · 혈마곡'], [716, 1014, '西門 · 죽림'], [1304, 1015, '東門 · 빙설곡']];
+    const tvw = viewW();
     for (const g of gates) {
       if (!inView(g[0], g[1], 90)) continue;
       ctx.save();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '900 12px "Pretendard","Malgun Gothic",sans-serif';
       const gw = ctx.measureText(g[2]).width + 20;
+      /* v0.5.4 — 표찰이 화면 밖으로 잘릴 상황이면 아예 그리지 않는다(반쪽 잘린 글씨 방지) */
+      if (g[0] - gw / 2 - 2 < cam.x || g[0] + gw / 2 + 2 > cam.x + tvw) { ctx.restore(); continue; }
       ctx.fillStyle = 'rgba(10,8,6,.8)'; ctx.strokeStyle = 'rgba(243,201,107,.8)'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.roundRect(g[0] - gw / 2, g[1] - 11, gw, 22, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffeec4'; ctx.fillText(g[2], g[0], g[1] + .5);
@@ -6308,9 +6350,10 @@ const Game = (() => {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     /* 등불 — 따뜻한 빛 번짐 */
+    const gvw = viewW(), gvh = viewH();
     if (!S.dbgNoLantern) for (let i = 0; i < FIELD.lanterns.length; i++) {
       const L = FIELD.lanterns[i];
-      if (L.x < cam.x - L.r - 20 || L.x > cam.x + VW + L.r + 20 || L.y < cam.y - L.r - 20 || L.y > cam.y + VH + L.r + 20) continue;
+      if (L.x < cam.x - L.r - 20 || L.x > cam.x + gvw + L.r + 20 || L.y < cam.y - L.r - 20 || L.y > cam.y + gvh + L.r + 20) continue;
       const fl = .78 + Math.sin(t * 5.4 + i * 1.7) * .12 + Math.sin(t * 11 + i) * .05;
       const R = L.r * 1.2;
       ctx.globalAlpha = (L.t === 'red' ? .42 : .32) * fl;
@@ -6326,11 +6369,11 @@ const Game = (() => {
     }
     /* 달빛 안개 띠 */
     for (let i = 0; i < 3; i++) {
-      const my = cam.y + VH * (.3 + i * .2) + Math.sin(t * .16 + i) * 14;
+      const my = cam.y + gvh * (.3 + i * .2) + Math.sin(t * .16 + i) * 14;
       const g2 = ctx.createLinearGradient(0, my - 70, 0, my + 80);
       const fog = FO.biome === 'south' ? '255,120,90' : FO.biome === 'east' ? '200,230,255' : '150,220,205';
       g2.addColorStop(0, 'rgba(' + fog + ',0)'); g2.addColorStop(.5, 'rgba(' + fog + ',.055)'); g2.addColorStop(1, 'rgba(' + fog + ',0)');
-      ctx.fillStyle = g2; ctx.fillRect(cam.x - 10, my - 70, VW + 20, 150);
+      ctx.fillStyle = g2; ctx.fillRect(cam.x - 10, my - 70, gvw + 20, 150);
     }
     ctx.restore();
     /* 이동 목적지 동심원 링 (옥빛 → 금빛) */
@@ -6353,17 +6396,18 @@ const Game = (() => {
   function drawFieldObjects(cam, FO, p) {
     if (FO.portal.active && !S.dbgNoPortal) drawFieldPortal(FO.portal, FO);
     if (FO.portal.active && !FO.inBoss && !S.dbgNoPortal) drawFieldExit(FO);
+    const ovw = viewW(), ovh = viewH();
     for (const n of FO.npcs) {
-      if (n.x < cam.x - 80 || n.x > cam.x + VW + 80 || n.y < cam.y - 100 || n.y > cam.y + VH + 100) continue;
+      if (n.x < cam.x - 80 || n.x > cam.x + ovw + 80 || n.y < cam.y - 100 || n.y > cam.y + ovh + 100) continue;
       drawFieldNpc(n, FO.near && FO.near.type === 'npc' && FO.near.ref === n);
     }
     for (const h of FO.herbs) {
       if (h.taken) continue;
-      if (h.x < cam.x - 60 || h.x > cam.x + VW + 60 || h.y < cam.y - 60 || h.y > cam.y + VH + 60) continue;
+      if (h.x < cam.x - 60 || h.x > cam.x + ovw + 60 || h.y < cam.y - 60 || h.y > cam.y + ovh + 60) continue;
       drawFieldHerb(h);
     }
     for (const c of FO.chests) {
-      if (c.x < cam.x - 80 || c.x > cam.x + VW + 80 || c.y < cam.y - 80 || c.y > cam.y + VH + 80) continue;
+      if (c.x < cam.x - 80 || c.x > cam.x + ovw + 80 || c.y < cam.y - 80 || c.y > cam.y + ovh + 80) continue;
       drawFieldChest(c);
     }
     const n = FO.near;
@@ -7436,7 +7480,7 @@ const Game = (() => {
       }
       if (b.dead) { S.pbul.splice(i, 1); continue; }
       if (b.life <= 0) { fizzleProjectile(b); S.pbul.splice(i, 1); continue; }
-      if (S.field) { if (b.x < S.cam.x - 60 || b.x > S.cam.x + VW + 60 || b.y < S.cam.y - 60 || b.y > S.cam.y + VH + 60) S.pbul.splice(i, 1); }
+      if (S.field) { const bw2 = viewW(), bh2 = viewH(); if (b.x < S.cam.x - 60 || b.x > S.cam.x + bw2 + 60 || b.y < S.cam.y - 60 || b.y > S.cam.y + bh2 + 60) S.pbul.splice(i, 1); }
       else if (b.x < -60 || b.x > VW + 60 || b.y < -60 || b.y > VH + 60) S.pbul.splice(i, 1);
     }
     /* 적탄 */
@@ -7460,7 +7504,7 @@ const Game = (() => {
         b.life = 0;
       }
       if (b.life <= 0) { S.ebul.splice(i, 1); continue; }
-      if (S.field) { if (b.x < S.cam.x - 50 || b.x > S.cam.x + VW + 50 || b.y < S.cam.y - 50 || b.y > S.cam.y + VH + 50) S.ebul.splice(i, 1); }
+      if (S.field) { const bw3 = viewW(), bh3 = viewH(); if (b.x < S.cam.x - 50 || b.x > S.cam.x + bw3 + 50 || b.y < S.cam.y - 50 || b.y > S.cam.y + bh3 + 50) S.ebul.splice(i, 1); }
       else if (b.x < -50 || b.x > VW + 50 || b.y < -50 || b.y > VH + 50) S.ebul.splice(i, 1);
     }
     /* 소환수 */
@@ -8165,8 +8209,9 @@ const Game = (() => {
   }
   function drawEnemies() {
     const cam = S.cam;
+    const ew = viewW(), eh = viewH();
     for (const e of S.enemies) {
-      if (S.field && (e.x < cam.x - 150 || e.x > cam.x + VW + 150 || e.y < cam.y - 180 || e.y > cam.y + VH + 180)) continue;
+      if (S.field && (e.x < cam.x - 150 || e.x > cam.x + ew + 150 || e.y < cam.y - 180 || e.y > cam.y + eh + 180)) continue;
       drawEnemy(e);
     }
   }
@@ -8991,7 +9036,8 @@ const Game = (() => {
       joyEl.classList.remove('on');
       if (tap) {
         const w = toWorld(e.clientX, e.clientY);
-        S.clickMove = { x: clamp(w.x + S.cam.x, 0, FW), y: clamp(w.y + S.cam.y, 0, FH), stuck: 0 };
+        const zmc = fieldZoom();
+        S.clickMove = { x: clamp(S.cam.x + w.x / zmc, 0, FW), y: clamp(S.cam.y + w.y / zmc, 0, FH), stuck: 0 };
       }
     };
     stage.addEventListener('pointerup', end);
@@ -9049,7 +9095,7 @@ const Game = (() => {
     po[id]--;
     if (id === 'heal') { const h = Math.round(p.maxHp * .3); p.hp = Math.min(p.maxHp, p.hp + h); popup(p.x, p.y - 34, '+' + fmt(h), { c: '#7dffb0', size: 17 }); }
     else if (id === 'big') { const h = Math.round(p.maxHp * .7); p.hp = Math.min(p.maxHp, p.hp + h); popup(p.x, p.y - 34, '+' + fmt(h), { c: '#7dffb0', size: 19 }); }
-    else if (id === 'ret') { p.x = FIELD.spawn.x; p.y = FIELD.spawn.y; p.trail = []; p.fall = null; if (S.fieldObj) { S.fieldObj.zone = 'town'; S.fieldObj.biome = 'town'; S.fieldObj.mmBase = null; S.fieldObj.zoneCd = 1.0; fieldSetZoneLabel(); } const c0 = camBound(p.x - VW / 2, p.y - VH * .56); S.cam.x = c0.x; S.cam.y = c0.y; ring(p.x, p.y, 10, 160, '#7ef9e0', .6, 4); UI.toast('귀환서 — 청운촌으로 돌아왔다'); }
+    else if (id === 'ret') { p.x = FIELD.spawn.x; p.y = FIELD.spawn.y; p.trail = []; p.fall = null; if (S.fieldObj) { S.fieldObj.zone = 'town'; S.fieldObj.biome = 'town'; S.fieldObj.mmBase = null; S.fieldObj.mmBaseZone = ''; S.fieldObj.zoneCd = 1.0; fieldSetZoneLabel(); } camSnap(p, .56); ring(p.x, p.y, 10, 160, '#7ef9e0', .6, 4); UI.toast('귀환서 — 청운촌으로 돌아왔다'); }
     else if (id === 'swift') { p.swiftT = 60; popup(p.x, p.y - 34, '신속 +32%', { c: '#9fe8ff', size: 17 }); }
     persist(); Sound.play('pickup'); return { ok: true };
   }
@@ -9102,6 +9148,7 @@ const Game = (() => {
         const FO = S.fieldObj; if (!FO) return null; const p = P();
         return {
           camX: S.cam.x, camY: S.cam.y, px: p.x, py: p.y, zone: BIOMES[FO.biome].tag, biome: FO.biome,
+          VW, VH, zoom: fieldZoom(), viewW: viewW(), viewH: viewH(),
           chests: FO.chests.map(c => ({ i: c.i, x: c.x, y: c.y, opened: c.opened })),
           herbs: FO.herbs.map(h => ({ i: h.i, x: h.x, y: h.y, taken: h.taken })),
           camps: FO.camps.map(c => ({ id: c.id, alive: c.alive, respawnT: c.respawnT })),
@@ -9111,7 +9158,7 @@ const Game = (() => {
           drops: S.drops.length, gold: S.gold, kills: S.kills
         };
       },
-      teleport(x, y) { if (P() && S.field) { P().x = x; P().y = y; P().fall = null; const FO = S.fieldObj; if (FO) { const z = zoneAt(x, y); if (z !== FO.zone) { FO.zone = z; FO.biome = z; FO.mmBase = null; FO.mmBaseZone = ''; fieldSetZoneLabel(); } } const c0 = camBound(x - VW / 2, y - VH * .58); S.cam.x = c0.x; S.cam.y = c0.y; } },
+      teleport(x, y) { if (P() && S.field) { P().x = x; P().y = y; P().fall = null; const FO = S.fieldObj; if (FO) { const z = zoneAt(x, y); if (z !== FO.zone) { FO.zone = z; FO.biome = z; FO.mmBase = null; FO.mmBaseZone = ''; fieldSetZoneLabel(); } } camSnap(P(), .58); } },
       state() {
         const p = P(), FO = S.fieldObj;
         return {
@@ -9751,6 +9798,7 @@ const UI = (() => {
           <button class="btn ghost orientBtn" data-orient-set="port">세로 화면</button>
           <button class="btn ghost orientBtn" data-orient-set="land">가로 화면</button>
         </div>
+        ${(typeof document !== 'undefined' && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) ? `<button class="btn ghost" id="pFull">${(document.fullscreenElement || document.webkitFullscreenElement) ? '⛶ 전체 화면 끄기' : '⛶ 전체 화면'}</button>` : ''}
         ${(() => { try { return Tester.isT1() ? '<button class="btn ghost" id="pT1">🧪 T1 테스트 패널</button>' : ''; } catch (e) { return ''; } })()}
         <button class="btn ghost" id="pQuit">타이틀로</button>
       </div>
@@ -9761,7 +9809,18 @@ const UI = (() => {
     $('#pRestart').onclick = () => { Sound.play('ui'); Game.startChapter(S.chap, S.cls); };
     $('#pQuit').onclick = () => { Sound.play('back'); showTitle(); };
     $('#pMute').onclick = () => { toggleMute(); showPause(true); };
+    const pfb = $('#pFull'); if (pfb) pfb.onclick = () => { Sound.play('ui'); toggleFullscreen(); setTimeout(() => { try { showPause(true); } catch (e) { } }, 260); };
     Tester.bind(el);
+  }
+  /* v0.5.4-alpha — 설정에서 전체 화면(브라우저 주소창·안내줄까지 접기) */
+  function toggleFullscreen() {
+    try {
+      const d = document, de = d.documentElement;
+      const cur = d.fullscreenElement || d.webkitFullscreenElement;
+      if (cur) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+      const rq = de.requestFullscreen || de.webkitRequestFullscreen;
+      if (rq) { const r = rq.call(de, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { try { rq.call(de); } catch (e2) { } }); }
+    } catch (e) { }
   }
 
   const CLEAR_LINE = {
@@ -10538,6 +10597,12 @@ const Bag = (() => {
     const stats = `<section class="wuStats">
       <div class="stHead"><span class="wuSeal sm">力</span><span class="stTitle">무인 능력</span><em>${c.hanja} ${c.name} · ${gd === 'f' ? '女 여' : '男 남'}</em></div>
       <div class="stCompact"><span class="stCi">${Art.iconRich('atk')}</span>+${tot.atk.toFixed(1)}%<span class="stCi">${Art.iconRich('hp')}</span>+${tot.hp.toFixed(1)}%<span class="stCi">${Art.iconRich('crit')}</span>+${tot.crit.toFixed(1)}%<span class="stCi">${Art.iconRich('spd')}</span>+${tot.spd.toFixed(1)}%</div>
+      ${(() => {
+        /* v0.5.4-alpha — 직업별 고정 이동·공격 특성 (v0.5.3 기준값 유지) */
+        const TR = { archer: ['가장 빠름', '가장 빠름'], sword: ['보통', '보통'], summon: ['약간 느림', '약간 느림'], mage: ['가장 느림', '가장 묵직'] };
+        const tr = TR[ck] || ['보통', '보통'];
+        return `<div class="stTrait"><span>이동 특성 <em>${tr[0]}</em> <b>${c.spd}</b></span><span>공격 특성 <em>${tr[1]}</em> <b>${c.atkCd.toFixed(2)}초</b></span></div>`;
+      })()}
       <div class="stRows">
         ${statRow('공격력', c.stats.atk, tot.atk, 'atk')}
         ${statRow('생명력', c.stats.hp, tot.hp, 'hp')}
@@ -10958,7 +11023,7 @@ const Bag = (() => {
    TESTER — 최대 6대 테스터 초대 코드 게이트 · 버전 · 자동 업데이트
    ============================================================ */
 const Tester = (() => {
-  const VERSION = '0.5.3-alpha';
+  const VERSION = '0.5.4-alpha';
   const TKEY = 'shinbigub_tester_v1';
   const CODES = ['SB-T1', 'SB-T2', 'SB-T3', 'SB-T4', 'SB-T5', 'SB-T6'];
   const ERR_MSG = '유효하지 않은 테스터 코드입니다. (SB-T1 ~ SB-T6)';
