@@ -4666,7 +4666,7 @@ const Game = (() => {
     S.bg = null;
     if (S.screen === 'play' || S.screen === 'story' || S.screen === 'levelup' || S.screen === 'pause') {
       S.bgKey = ''; ensureBG();
-      if (S.field && P()) { S.cam.x = clamp(P().x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(P().y - VH * .58, -190, FH - VH + 250); }
+      if (S.field && P()) { S.cam.x = clamp(P().x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(P().y - VH * .58, -190, FH - VH + 96); }
       else if (P()) { P().x = clamp(P().x, 30, VW - 30); P().y = clamp(P().y, 120, VH - 60); }
     }
     draw();
@@ -4914,7 +4914,7 @@ const Game = (() => {
     S.field = true; S.clickMove = null; S.dustT = 0;
     const p = S.player;
     p.x = FIELD.spawn.x; p.y = FIELD.spawn.y; p.run = 0; p.trail = [];
-    S.cam.x = clamp(p.x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(p.y - VH * .58, -190, FH - VH + 250);
+    S.cam.x = clamp(p.x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(p.y - VH * .58, -190, FH - VH + 96);
     const FO = {
       chests: FIELD.chests.map((c, i) => ({ x: c.x, y: c.y, name: c.name, hidden: c.hidden, i, opened: false, nearT: 0 })),
       herbs: FIELD.herbs.map((h, i) => ({ x: h[0], y: h[1], i, taken: false })),
@@ -5134,7 +5134,7 @@ const Game = (() => {
     burst(p.x, p.y, 36, '#8effcf', { sp1: 320, r: 3 });
     /* 포탈을 지나 북쪽 노호령 절벽 마당으로 */
     p.x = FIELD.arenaSpawn.x; p.y = FIELD.arenaSpawn.y; p.trail = [];
-    S.cam.x = clamp(p.x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(p.y - VH * .68, -190, FH - VH + 250);
+    S.cam.x = clamp(p.x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(p.y - VH * .68, -190, FH - VH + 96);
     spawnBoss();
     fieldFeed('북쪽 노호령 · 복면 두목이(가) 나타났습니다!', 'boss');
     UI.waveNotice('에메랄드 포탈', '복면 두목', '노호령 절벽 — 결전이 시작된다');
@@ -5244,8 +5244,8 @@ const Game = (() => {
     FO.near = near;
     /* 부드러운 카메라 추적 (보스 결전장은 위쪽 여백을 살짝 보여 보스를 화면 안에 당긴다) */
     let tx = clamp(p.x + p.facing * 26 - VW / 2, -150, FW - VW + 150);
-    let ty = clamp(p.y - 18 - VH * .58, -190, FH - VH + 250);
-    if (FO.inBoss) { tx = clamp(p.x - VW / 2, -150, FW - VW + 150); ty = clamp(p.y - VH * .68, -190, FH - VH + 250); }
+    let ty = clamp(p.y - 18 - VH * .58, -190, FH - VH + 96);
+    if (FO.inBoss) { tx = clamp(p.x - VW / 2, -150, FW - VW + 150); ty = clamp(p.y - VH * .68, -190, FH - VH + 96); }
     const k = Math.min(1, dt * 5.2);
     S.cam.x += (tx - S.cam.x) * k; S.cam.y += (ty - S.cam.y) * k;
     /* 바이옴 — 구역 배너 */
@@ -8051,7 +8051,7 @@ const Game = (() => {
           drops: S.drops.length, gold: S.gold, kills: S.kills
         };
       },
-      teleport(x, y) { if (P() && S.field) { P().x = x; P().y = y; S.cam.x = clamp(x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(y - VH * .58, -190, FH - VH + 250); } },
+      teleport(x, y) { if (P() && S.field) { P().x = x; P().y = y; S.cam.x = clamp(x - VW / 2, -150, FW - VW + 150); S.cam.y = clamp(y - VH * .58, -190, FH - VH + 96); } },
       portalNow() { if (S.fieldObj) fieldStartBoss(); },
       portalWin() { try { UI.openPortal(); } catch (e) { } },
       toggle(which) { fieldToggle(which); },
