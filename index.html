@@ -2572,6 +2572,12 @@ const Art = (() => {
     p_sword_m_walk1: 'assets/poses/sword_m_walk1.webp',
     p_sword_m_walk2: 'assets/poses/sword_m_walk2.webp',
     p_sword_m_atk: 'assets/poses/sword_m_atk.webp',
+    /* v0.6.0-alpha — 남 검사 8프레임 세트: 대기 호흡 2(idle/idle2) · 걷기 3(walk1~3) · 공격 3단(atk1~3) */
+    p_sword_m_idle2: 'assets/poses/sword_m_idle2.webp',
+    p_sword_m_walk3: 'assets/poses/sword_m_walk3.webp',
+    p_sword_m_atk1: 'assets/poses/sword_m_atk1.webp',
+    p_sword_m_atk2: 'assets/poses/sword_m_atk2.webp',
+    p_sword_m_atk3: 'assets/poses/sword_m_atk3.webp',
     p_sword_f_idle: 'assets/poses/sword_f_idle.webp',
     p_sword_f_walk1: 'assets/poses/sword_f_walk1.webp',
     p_sword_f_walk2: 'assets/poses/sword_f_walk2.webp',
@@ -3248,12 +3254,22 @@ const Art = (() => {
     return null;
   }
   /* v0.5.2-alpha — 포즈 스프라이트 (idle/walk1/walk2/atk). 없으면 null → 기존 일러스트로 폴백 */
+  /* v0.6.0-alpha — 8프레임 세트(idle2 · walk3 · atk1~3)가 있는 직업·성별(남 검사)은 확장 포즈를 쓰고,
+     없으면 기존 4포즈(walk1/walk2/atk)로 그대로 폴백한다. */
+  function pose8(cls, gender) {
+    const gd = gender === 'f' ? 'f' : 'm';
+    return !!img('p_' + cls + '_' + gd + '_atk1');
+  }
+  const POSE_FALLBACK = { idle2: 'idle', walk3: 'walk1', atk1: 'atk', atk2: 'atk', atk3: 'atk' };
   function poseImage(cls, gender, pose) {
     if (cls !== 'sword' && cls !== 'archer') return null;
     const gd = gender === 'f' ? 'f' : 'm';
-    const im = img('p_' + cls + '_' + gd + '_' + (pose || 'idle'));
+    const base = 'p_' + cls + '_' + gd + '_';
+    const pn = pose || 'idle';
+    const im = img(base + pn);
     if (im) return im;
-    if (pose && pose !== 'idle') return img('p_' + cls + '_' + gd + '_idle');
+    if (POSE_FALLBACK[pn]) { const fb = img(base + POSE_FALLBACK[pn]); if (fb) return fb; }
+    if (pn !== 'idle') return img(base + 'idle');
     return null;
   }
   function heroSprite(cls, gender) {
@@ -4051,7 +4067,7 @@ const Art = (() => {
     try { el.outerHTML = gearIconSvg(slotKey, { cls: cls || null }, cls || null, color); } catch (e) { }
   };
 
-  return { setCtx, figure, titleFigure, beast, ghost, armored, soldier, heroSprite, heroImage, heroKey, poseImage, mobSprite, bossSprite, portraitSprite, npcSprite, buildScene, icon, iconRich, gearIcon, gearIconSrc, shade, rgba, lg, rg, rand: rnd,
+  return { setCtx, figure, titleFigure, beast, ghost, armored, soldier, heroSprite, heroImage, heroKey, poseImage, pose8, mobSprite, bossSprite, portraitSprite, npcSprite, buildScene, icon, iconRich, gearIcon, gearIconSrc, shade, rgba, lg, rg, rand: rnd,
     img, initAssets, drawCover, bgImage, portraitImage, fieldMap };
 })();
 
@@ -8318,17 +8334,35 @@ const Game = (() => {
     const p = P(), c = CLASSES[p.cls];
     let hspr = Art.heroSprite(p.cls, save.gender);
     let isImg = hspr && hspr.tagName === 'IMG';
-    /* v0.5.2-alpha — 실제 포즈 스프라이트 전환: 공격(즉시) > 걷기(2프레임 교차) > 대기 */
+    /* v0.5.2-alpha — 실제 포즈 스프라이트 전환: 공격(즉시) > 걷기(교차) > 대기 */
+    /* v0.6.0-alpha — 남 검사 8프레임: 대기 호흡 2프레임 · 걷기 3프레임 · 공격 진행률 3단(atk1→atk2→atk3) */
     const poseCls = (p.cls === 'sword' || p.cls === 'archer');
     const swordSwing = p.cls === 'sword' && p.swingT > 0;
     const swordHold = p.cls === 'sword' && p.swingT <= 0 && (p.atkHoldT || 0) > 0;
     const archerDraw = p.cls === 'archer' && (p.windupT > 0 || (p.recoilT || 0) > 0);
     const moving = (p.run || 0) > .12;
-    let poseName = (swordSwing || swordHold || archerDraw) ? 'atk' : (moving ? ((Math.floor((p.anim || 0) / 2.1) % 2) ? 'walk2' : 'walk1') : 'idle');
+    const pose8 = poseCls && Art.pose8(p.cls, save.gender);
+    let poseName;
+    if (swordSwing || swordHold || archerDraw) {
+      if (pose8 && p.cls === 'sword') {
+        /* 공격 3단 — ① 검을 치켜드는 준비(k<0.26) → ② 초승달 베기(0.26~0.60) → ③ 몸을 실은 마무리(≥0.60, 잔여 홀드까지 유지) */
+        if (swordSwing) {
+          const k = 1 - p.swingT / (p.swingDur || .56);
+          poseName = k < .26 ? 'atk1' : (k < .60 ? 'atk2' : 'atk3');
+        } else poseName = 'atk3';
+      } else poseName = 'atk';
+    } else if (moving) {
+      poseName = pose8
+        ? ['walk1', 'walk2', 'walk3'][Math.floor((p.anim || 0) / 1.4) % 3]
+        : ((Math.floor((p.anim || 0) / 2.1) % 2) ? 'walk2' : 'walk1');
+    } else {
+      /* 대기 호흡 — 1.05초마다 idle ↔ idle2 (몸이 1px 오르내리는 2프레임) */
+      poseName = (pose8 && (Math.floor((S.t || 0) / 1.05) % 2)) ? 'idle2' : 'idle';
+    }
     let poseImg = poseCls ? Art.poseImage(p.cls, save.gender, poseName) : null;
     if (poseImg) { hspr = poseImg; isImg = true; } else { poseCls && (poseName = 'base'); }
     p.pose = poseName;
-    const stride = poseName === 'walk1' || poseName === 'walk2';
+    const stride = poseName === 'walk1' || poseName === 'walk2' || poseName === 'walk3';
     /* v0.5.1 — 계단·고지대 높이(elev)에 따른 상승 오프셋 · 원근 스케일 · 그림자 크기 변화 */
     const elevV = S.field ? (p.elev || 0) : 0;
     const ey = -elevV * .9;
@@ -8372,7 +8406,7 @@ const Game = (() => {
     const stepPh = Math.abs(Math.sin((p.anim || 0) * .5));
     let lean = stride ? (.075 + Math.sin(p.anim) * .022)
       : (procWalk ? (.06 + Math.sin((p.anim || 0)) * .03) : Math.sin((p.anim || 0) * 1.1) * .014);
-    if (poseName === 'atk' && poseImg) lean = 0;
+    if (poseName.indexOf('atk') === 0 && poseImg) lean = 0;
     if ((p.cls === 'mage' || p.cls === 'summon') && p.castT > 0) lean = .055 + Math.sin((p.anim || 0)) * .02;
     let hop = 0;
     if (S.field) {
@@ -11023,7 +11057,7 @@ const Bag = (() => {
    TESTER — 최대 6대 테스터 초대 코드 게이트 · 버전 · 자동 업데이트
    ============================================================ */
 const Tester = (() => {
-  const VERSION = '0.5.4-alpha';
+  const VERSION = '0.6.0-alpha';
   const TKEY = 'shinbigub_tester_v1';
   const CODES = ['SB-T1', 'SB-T2', 'SB-T3', 'SB-T4', 'SB-T5', 'SB-T6'];
   const ERR_MSG = '유효하지 않은 테스터 코드입니다. (SB-T1 ~ SB-T6)';
